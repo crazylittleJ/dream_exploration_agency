@@ -1,0 +1,13 @@
+# Godot generated data
+.godot/
+.import/
+export_presets.local.cfg
+*.translation
+# Local machine
+.DS_Store
+Thumbs.db
+.env
+.env.*
+# Local builds
+/build/
+/exports/
