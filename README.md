@@ -29,3 +29,9 @@ GitHub Issue → feature branch → implementation and tests → pull request �
 
 ## Rights
 Public repository does not grant a license by itself. Code and art licensing are pending owner decision. No third-party or reference art is included in M0. Do not upload assets without verified rights and owner approval.
+
+## Creative & gameplay foundation (M0.1)
+- [Asset pipeline](docs/ASSET_PIPELINE.md) and [reference inventory](references/ASSET_MANIFEST.md)
+- [Prologue (Proposed)](docs/PROLOGUE.md)
+- [Emberwatch gameplay reference](docs/GAMEPLAY_REFERENCE.md)
+M0.1 documentation review precedes M1. No images or gameplay code included. M1 will validate a small approved pixel-art test kit before production.

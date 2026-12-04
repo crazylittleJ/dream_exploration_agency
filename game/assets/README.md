@@ -1,0 +1,2 @@
+# Runtime Assets
+Reserved for approved runtime art/audio. M0.1 contains documentation only; no Godot project or gameplay code. M1 test kit precedes production assets. See [pipeline](../../docs/ASSET_PIPELINE.md).
