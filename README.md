@@ -4,6 +4,14 @@
 
 45° 斜俯視角、2D Pixel Art 角色與具高低差的 3D 場景所構成的單人 ARPG。玩家是 DreamLinker，小潔是行動支援 NPC。第一個目標是完成一個可玩的案件 Demo，而非完整遊戲。
 
+## 開場動畫｜序章預覽
+
+[![夢境探索事務所的夜景，點選下載 60 秒開場動畫](references/prologue/poster.jpg)](references/prologue/DEA-Prologue.mp4?raw=true)
+
+[觀看或下載 MP4](references/prologue/DEA-Prologue.mp4?raw=true) · [六段分鏡與離線播放說明](references/prologue/README.md)
+
+60 秒，繁中字幕與配樂。想直接看小潔發送任務，可在離線播放器選擇 **00:40 小潔與事務所**。片尾的任務簡報尚未接入遊戲。
+
 ## Status
 M0 — Repository Foundation. 設計與開發流程初始化；遊戲尚未實作，尚無可玩版本。所有 Proposed 項目需人類確認。
 

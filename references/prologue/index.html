@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e19"><title>D.E.A. 夢境探索事務所｜序章動畫分鏡</title>
+<style>
+:root{color-scheme:dark;--ink:#f7f0db;--muted:#a5afc2;--aqua:#92f1df;--gold:#ecc790;--base:#080e19;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 48% 20%,#15243a 0,transparent 70%),var(--base);color:var(--ink);padding:20px 0 24px}main{width:min(94vw,1220px,max(690px,calc((100svh - 236px)*1.77778)))}
+header, .identity,.meta,.row,button,.brand{display:flex;align-items:center}
+header{justify-content:space-between;margin:0 0 17px;gap:16px}
+.brand{gap:13px}.mark{color:var(--gold);width:48px;height:48px}.identity{gap:14px}h1{font-family:"Songti TC","PMingLiU","Noto Serif CJK TC",serif;font-size:clamp(19px,2.4vw,25px);letter-spacing:.13em;font-weight:600;margin:0}
+.eyebrow,.meta, .time,.ch span{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:.235em;margin-top:6px}.meta{font-size:12px;letter-spacing:.1em;gap:13px;color:var(--muted)}.meta i{height:11px;width:1px;background:#546478}
+.viewer{position:relative;line-height:0;isolation:isolate;background:#020610;box-shadow:0 14px 40px #0004;aspect-ratio:16/9;overflow:hidden}
+video{width:100%;height:100%;display:block;cursor:pointer;object-fit:contain}
+button{background:none;color:inherit;font:inherit;cursor:pointer;border:0;padding:0;justify-content:center;transition:color .17s,background .17s}button:hover,button:focus-visible{color:var(--aqua)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:4px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#hero{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;height:74px;width:74px;color:#fffaef;background:#071122ba;border:1px solid #fffb;box-shadow:0 5px 30px #02072188;backdrop-filter:blur(4px)}
+#hero svg{width:29px;height:29px;margin-left:4px}#hero:hover{background:#15243cda;color:#fff;border-color:var(--aqua)}[hidden]{display:none!important}
+.seekbar{position:relative;height:24px;display:flex;align-items:center;margin-top:5px}
+input{margin:0;appearance:none;-webkit-appearance:none;height:4px;border-radius:0;width:100%;cursor:pointer;background:linear-gradient(to right,var(--aqua) var(--pos,0%),#33435a var(--pos,0%))}
+input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;border:0;border-radius:50%;background:#ccfff6;box-shadow:0 0 10px #91ffed5c}
+input::-moz-range-thumb{width:12px;height:12px;background:#ccfff6;border:0;border-radius:50%}
+.seekbar i{position:absolute;pointer-events:none;left:var(--x);height:6px;width:2px;background:var(--base)}
+.row{gap:16px;margin:0 0 13px}.row button{height:36px;min-width:32px;font-size:14px;font-weight:500;gap:7px}.row #toggle{color:var(--aqua);justify-content:flex-start;min-width:60px}
+.row #replay{color:#d0dae6}.row #replay:hover{color:var(--aqua)}.row #replay svg{width:18px}
+.time{color:#b1bccc;letter-spacing:.03em;font-size:13px;margin-left:6px}.time b{font-weight:500;color:#f9f5e9}.spacer{flex:1}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ch{position:relative;display:flex;align-items:flex-start;flex-direction:column;justify-content:flex-start;gap:6px;color:#a7b4c7;font-size:14px;line-height:1.45;text-align:left;border-top:1px solid #344459;padding:11px 2px 6px 3px}
+.ch span{color:#8494a9;font-size:11px;letter-spacing:.06em}.ch.active{border-color:var(--aqua);color:var(--ink)}.ch.active span,.ch:hover span{color:var(--aqua)}.ch:hover{border-color:#80b6c4}
+#hint{font-size:13px;color:#f1d399}.is-playing .play,.pause,.is-muted .on,.off{display:none}.is-playing .pause,.is-muted .off{display:block}
+@media(max-width:720px){body{padding:12px 0}main{width:94vw}header{margin-bottom:14px}.brand{gap:6px}.mark{width:35px;height:35px}.eyebrow{font-size:8px;letter-spacing:.17em}.meta{font-size:11px;gap:6px}.format,.meta i{display:none}.row{gap:8px}.row button{font-size:13px;gap:5px}.time{font-size:11px;margin-left:0}.row #toggle{min-width:54px}#hero{height:54px;width:54px}#hero svg{width:21px;height:21px}nav{grid-template-columns:repeat(3,1fr);gap:8px 12px}.ch{font-size:13px;padding:7px 3px;gap:4px}h1{letter-spacing:.08em}.ch span{font-size:10px}}
+@media(max-height:520px) and (orientation:landscape){body{display:block;padding:0}header,nav{display:none}main{margin:auto;width:min(100vw,calc((100svh - 72px)*1.77778))}.row{margin:0}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="21" stroke-width="1.2"/><path d="M3 32h13m32 0h13M32 4l4 24 13 4-13 4-4 24-4-24-13-4 13-4z" fill="currentColor" stroke-width="1"/><path d="M32 23l2 9-2 9-2-9z" fill="#0a1727" stroke="none"/></svg><div><h1>夢境探索事務所</h1><div class="eyebrow">DREAM EXPLORATION AGENCY</div></div></div><div class="meta">序章動畫分鏡<i></i><span class="format">24 FPS</span></div></header>
+<div class="viewer">
+<video id="movie" playsinline preload="auto" controls poster="poster.jpg" aria-label="夢境探索事務所，60 秒序章動畫，含繁體中文字幕及配樂" src="DEA-Prologue.mp4"></video>
+<button id="hero" aria-label="播放序章" hidden><svg viewBox="0 0 24 24"><path d="M5 3.7v16.6L20 12z" fill="currentColor"/></svg></button>
+</div>
+<div class="seekbar"><input type="range" id="seek" max="60" min="0" step=".01" value="0" aria-label="播放進度"><i style="--x:16.667%"></i><i style="--x:33.333%"></i><i style="--x:50%"></i><i style="--x:66.667%"></i><i style="--x:83.333%"></i></div>
+<div class="row">
+<button id="toggle" title="播放或暫停（空白鍵）"><svg class="play" viewBox="0 0 24 24"><path d="M5 4v16l14-8z" fill="currentColor"/></svg><svg class="pause" viewBox="0 0 24 24"><path d="M7 5v14m10-14v14" stroke-width="4"/></svg><span id="toggleText">播放</span></button>
+<button id="replay" title="從頭重播（R）"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>重播</button>
+<div class="time"><b id="clock">00:00</b> / 01:00</div>
+<div class="spacer"></div>
+<button id="mute" aria-label="靜音" title="靜音（M）"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15.5 8.3q3.5 3.7 0 7.4M18.7 5.4q6.2 6.6 0 13.2"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+<button id="full" aria-label="全螢幕" title="全螢幕（F）"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg></button>
+</div>
+<nav aria-label="跳至分鏡章節">
+<button class="ch active" data-at="0"><span>00:00</span>未來都市</button>
+<button class="ch" data-at="10"><span>00:10</span>DreamLink</button>
+<button class="ch" data-at="20"><span>00:20</span>夢境犯罪</button>
+<button class="ch" data-at="30"><span>00:30</span>DreamLinkers</button>
+<button class="ch" data-at="40"><span>00:40</span>小潔與事務所</button>
+<button class="ch" data-at="50"><span>00:50</span>片名與任務簡報</button>
+</nav><p id="hint" role="status" hidden></p></main>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),v=el('movie'),g=el('toggle'),hero=el('hero'),s=el('seek'),mute=el('mute'),list=[...document.querySelectorAll('.ch')];
+const stamp=t=>('0'+Math.floor(t/60)).slice(-2)+':'+('0'+Math.floor(t%60)).slice(-2);
+function show(){const t=Math.min(60,v.currentTime||0),running=!v.paused&&!v.ended;
+s.value=t;s.style.setProperty('--pos',(t/60*100)+'%');s.setAttribute('aria-valuetext',stamp(t));el('clock').textContent=stamp(t);
+g.classList.toggle('is-playing',running);el('toggleText').textContent=running?'暫停':v.ended?'重播':'播放';
+hero.hidden=running||t>0.02;mute.classList.toggle('is-muted',v.muted);mute.setAttribute('aria-label',v.muted?'開啟聲音':'靜音');mute.title=(v.muted?'開啟聲音':'靜音')+'（M）';
+list.forEach((b,i)=>{let chosen=Math.min(5,Math.floor(t/10))===i;b.classList.toggle('active',chosen);if(chosen)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')})}
+function fail(){v.controls=true;hero.hidden=true;el('hint').textContent='請使用瀏覽器內建的播放控制，或開啟隨附的 MP4 影片。';el('hint').hidden=false}
+function play(){let r=v.play();if(r)r.catch(e=>{if(e.name!=='AbortError')fail()})}
+function toggle(){if(v.ended){v.currentTime=0;play()}else if(v.paused)play();else v.pause()}
+function jump(n){v.currentTime=Math.max(0,Math.min(60,n));show()}
+function replay(){jump(0);play()}
+function sound(){v.muted=!v.muted;show()}
+function full(){if(document.fullscreenElement){document.exitFullscreen();return}if(v.requestFullscreen){v.controls=true;v.requestFullscreen().catch(()=>{v.controls=false})}else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else v.controls=true}
+document.addEventListener('fullscreenchange',()=>{v.controls=!!document.fullscreenElement});
+g.onclick=hero.onclick=toggle;v.onclick=()=>{if(!v.controls)toggle()};el('replay').onclick=replay;mute.onclick=sound;el('full').onclick=full;
+s.oninput=()=>jump(+s.value);
+list.forEach(b=>b.onclick=()=>{jump(+b.dataset.at);play()});
+['timeupdate','play','playing','pause','loadedmetadata','seeked','volumechange','ended'].forEach(k=>v.addEventListener(k,show));
+document.addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.target.tagName==='INPUT')return;let k=ev.key.toLowerCase();if(ev.target.tagName==='BUTTON'&&k===' ')return;
+let fn={' ':toggle,k:toggle,r:replay,m:sound,f:full,arrowright:()=>jump(v.currentTime+5),arrowleft:()=>jump(v.currentTime-5)}[k];if(fn){ev.preventDefault();fn()}});
+v.addEventListener('error',fail);v.controls=false;show();if(v.error)fail()
+})();
+</script></body></html>
