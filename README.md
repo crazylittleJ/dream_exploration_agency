@@ -15,6 +15,7 @@ M0 — Repository Foundation. 設計與開發流程初始化；遊戲尚未實�
 - 第一個小關卡：任務、探索、戰鬥、返回事務所。關卡細節 Proposed。
 
 ## Design documents
+- [背景設定集（中文）](docs/setting/README.md)
 - [World building](docs/WORLD_BUILDING.md)
 - [Combat specification](docs/COMBAT_SPEC.md)
 - [Art style bible](docs/ART_STYLE_BIBLE.md)
