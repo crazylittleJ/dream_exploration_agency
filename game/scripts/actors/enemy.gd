@@ -161,7 +161,7 @@ func _boss(dt: float) -> Vector3:
 			if randf() < 0.55: set_state(ATTACK); world.warn_shape(self, "cone", 5.4, 150.0, 0.86)
 			else: set_state(CAST2); world.warn_shape(self, "circle", 4.2, 0.0, 1.0)
 			return Vector3.ZERO
-		if randf() < 0.4 and world.minions() < 3 + Net.count() * 2: set_state(CAST3); _plan = "call"; return Vector3.ZERO
+		if randf() < 0.4 and world.minions() < 1 + Net.count() * 2: set_state(CAST3); _plan = "call"; return Vector3.ZERO
 		if randf() < 0.6: _fan(5 + 2 * phase, 70.0); _next = 1.8 / rage; return Vector3.ZERO
 		_next = 0.5
 	if d > 3.4:

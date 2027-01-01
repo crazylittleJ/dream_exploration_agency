@@ -1,4 +1,5 @@
 # Roadmap
+> 依專案擁有者指示，不再遵照這份里程碑，保留作為紀錄。目前狀態見 [README](../README.md)。
 M0 Foundation: documentation, templates, backlog; pending human acceptance. No game code or art.
 Proposed sequence (eight-week planning budget, not a promise):
 | Milestone | Target | Gate |

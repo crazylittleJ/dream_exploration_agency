@@ -134,7 +134,7 @@ func try_dash() -> void:
 	var mv: Vector2 = world.input.move; var d := Vector3(mv.x, 0, mv.y) if mv.length() > 0.2 else forward(); dash_cd = DASH_CD; dash(d, 3.6, 0.20); Sfx.play("dash", -8.0); Net.ask("dash", [])
 
 # ------------------------------------------------------------------ 房主：倒地、救援、重生
-func _taken_scale(src: int) -> float: return 0.35 if has(SHIELD) and src != uid else 1.0
+func _taken_scale(src: int) -> float: return (0.35 if has(SHIELD) and src != uid else 1.0) * (1.0 - 0.13 * mini(world.assist, 3))
 func fell(_src: int) -> void:
 	flags |= DOWN; bleed = 1.0; saving = 0.0; buffs.clear(); hp = 0.0; world.on_down(self)
 func host_tick(dt: float) -> void:

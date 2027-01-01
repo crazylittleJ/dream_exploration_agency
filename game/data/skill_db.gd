@@ -6,7 +6,7 @@ class_name SkillDB
 const D := preload("res://scripts/combat/damage.gd")
 const ALL := {
 	# ---- 普通攻擊（不耗能量）
-	"slash": {"name": "斬擊", "glyph": "斬", "type": D.MELEE, "shape": "cone", "dmg": 25.0, "range": 2.7, "angle": 120.0, "knock": 2.5, "cd": 0.46, "cost": 0, "wind": 0.13, "anim": "Swing", "desc": "扇形橫斬前方敵人。"},
+	"slash": {"name": "斬擊", "glyph": "斬", "type": D.MELEE, "shape": "cone", "dmg": 25.0, "range": 2.7, "angle": 120.0, "knock": 2.5, "leech": 0.07, "cd": 0.46, "cost": 0, "wind": 0.13, "anim": "Swing", "desc": "扇形橫斬，命中時回復少量穩定度。"},
 	"shot": {"name": "連射", "glyph": "彈", "type": D.RANGE, "shape": "bolt", "dmg": 9.0, "speed": 27.0, "range": 15.0, "radius": 0.16, "spread": 2.5, "cd": 0.17, "cost": 0, "wind": 0.03, "anim": "Shoot", "desc": "快速射出夢境鉚釘。"},
 	"icicle": {"name": "冰錐", "glyph": "冰", "type": D.FROST, "shape": "bolt", "dmg": 18.0, "speed": 19.0, "range": 14.0, "radius": 0.24, "slow": 0.3, "slow_t": 1.2, "cd": 0.40, "cost": 0, "wind": 0.12, "anim": "Cast", "desc": "射出冰錐，命中後減速。"},
 	"fireball": {"name": "火球", "glyph": "火", "type": D.FLAME, "shape": "bolt", "dmg": 20.0, "speed": 16.0, "range": 13.0, "radius": 0.30, "splash": 1.6, "burn": 5.0, "burn_t": 2.5, "cd": 0.52, "cost": 0, "wind": 0.14, "anim": "Cast", "desc": "命中後爆開，並點燃敵人。"},

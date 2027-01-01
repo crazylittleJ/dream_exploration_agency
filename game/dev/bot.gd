@@ -41,6 +41,10 @@ func _mission(a: Avatar) -> void:
 	if not world.offer.is_empty() and _t > 0.6: _t = 0.0; Net.ask("pick", [world.offer[randi() % world.offer.size()]])
 	if world.phase == "fail" and Net.is_host() and _t > 1.5: _t = 0.0; Net.ask("retry"); return
 	if not a.alive(): return
+	for d in world.dangers:      # 閃開紅色預警
+		var off: Vector3 = a.global_position - d[0]; off.y = 0
+		if d[4] > world.clock and off.length() < d[1] + 0.9 and absf(wrapf(atan2(off.x, off.z) - d[2], -PI, PI)) < d[3] + 0.35: move = Vector2(off.x, off.z).normalized(); aim = d[0]; a.try_cast(0); if a.dash_cd <= 0.0: a.try_dash()
+		if move != Vector2.ZERO: return
 	for o: Avatar in world.agents():
 		if o != a and o.has(Unit.DOWN) and Combat.flat(o, a.global_position) < 16.0 and (not world.agents().any(func(q): return q != a and q != o and q.alive() and Combat.flat(q, o.global_position) < Combat.flat(a, o.global_position))): _go(o.global_position); use = Combat.flat(o, a.global_position) < 1.8; if use: move = Vector2.ZERO
 		if use: return

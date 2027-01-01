@@ -126,7 +126,7 @@ func req_retry(id: int) -> void:
 	for e in enemies(): units.erase(e.uid); Net.tell("kill", [e.uid]); e.vanish()
 	for l in groups[_sid()]: l.locked = false; l.apply(false, 0.0)
 	for a: Avatar in agents(): a.revive(1.0); a.energy = 100.0; Net.tell("respawn", [a.uid, SPAWNS[stage] + Vector3(randf_range(-1.5, 1.5), 0.2, randf_range(-0.5, 1.0))])
-	Net.tell("retry", []); _start(stage)
+	assist += 1; Net.tell("retry", []); _start(stage); _say(Case001.RETRY)
 func req_abandon(id: int) -> void: if id == 1: Game.go("agency", {"result": {"win": false}})
 
 # ---- 調查照片
@@ -207,5 +207,5 @@ func markers() -> Array:
 	return r
 func _process(dt: float) -> void:
 	super(dt)
-	if stage == 1 and phase == "fight": hud.set_goal("%s　%d／%d 盞" % [goal, groups.street.filter(func(l): return l.lit).size(), lamps_needed()], true)
+	if stage == 1 and phase == "fight": hud.set_goal("%s\n亮著 %d 盞（需要 %d 盞）" % [goal, groups.street.filter(func(l): return l.lit).size(), lamps_needed()], true)
 	var p := get_node_or_null("Petals"); if p and local: p.global_position = local.global_position + Vector3(0, 8, 0)

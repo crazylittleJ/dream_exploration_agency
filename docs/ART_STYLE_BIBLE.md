@@ -1,4 +1,5 @@
 # Art Style Bible v0.1
+> 專案擁有者已改採全 3D 賽璐璐畫風、固定 45 度視角。以下像素畫規格保留作為參考，目前只適用於開場動畫。
 ## Approved
 Consistent 2D Pixel Art across characters, enemies, environment and UI; fixed 45-degree oblique view with 3D terrain height differences. Kiyone retains original black kimono, large red bow, dark bob and black cat. The supplied pixel ARPG concept is the visual direction, not the photorealistic 3D reference. No reference art uploaded in M0.
 Dreams may differ in setting and palette but retain shared pixel density, character proportions, silhouettes, outline logic, lighting and animation treatment. Agency is warm, safe, retro-futuristic; dream anomalies may be cooler or unsettling.

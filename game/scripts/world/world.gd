@@ -15,6 +15,9 @@ var peaceful := false             ## 事務所：不能出招
 var cheering := false
 var using := false                ## 正在按住互動，而且旁邊有東西可以互動
 var friendly_fire := true
+var clock := 0.0                  ## 進入場景後的遊戲時間
+var assist := 0                   ## 重來的次數：每次讓探員少受 13% 傷害，最多三次
+var dangers: Array = []           ## 目前的攻擊預警 [中心, 半徑, 面向, 半角, 結束時間]
 var spawn := Vector3.ZERO
 var _tick := 0.0
 var _eid := 0
@@ -79,6 +82,7 @@ func bake_nav(root: Node) -> void:
 
 # ------------------------------------------------------------------ 快照：每秒 20 次
 func _physics_process(dt: float) -> void:
+	clock += dt
 	if Net.mode == Net.Mode.NONE: return
 	if Net.is_host(): for a: Avatar in agents(): a.host_tick(dt); _interact(a, dt)
 	_tick += dt
@@ -146,6 +150,7 @@ func warn_shape(e: Enemy, shape: String, r: float, angle: float, t: float) -> vo
 func net_warn(uid: int, shape: String, r: float, angle: float, t: float) -> void:
 	var e: Unit = units.get(uid); if e == null: return
 	if shape == "glint": Fx.text(self, e.center() + Vector3(0, e.height * 0.6, 0), "！", Color("ff7a88"), 40); return
+	dangers = dangers.filter(func(d): return d[4] > clock); dangers.append([e.global_position, r, e.facing, deg_to_rad(angle / 2) if shape == "cone" else PI, clock + t])
 	var m := Fx.disc(self, e.global_position, r, "warn" if shape == "circle" else "cone", Color("ff5468"), t, e.facing, deg_to_rad(angle / 2)); m.position.y += 0.03; Sfx.at("warn", e.global_position, -6.0)
 
 # ------------------------------------------------------------------ 房主：事件

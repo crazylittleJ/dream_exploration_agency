@@ -2,31 +2,27 @@
 
 夢境探索事務所｜AI Coding Project
 
-45° 斜俯視角、2D Pixel Art 角色與具高低差的 3D 場景所構成的單人 ARPG。玩家是 DreamLinker，小潔是行動支援 NPC。第一個目標是完成一個可玩的案件 Demo，而非完整遊戲。
+固定 45 度視角的 3D 合作動作遊戲，一到四人連線，玩法類似《九張羊皮紙》。玩家是 DreamLinker，進入委託人的夢境調查異常，小潔在線上支援。
+
+**[遊玩與測試說明](docs/HOW_TO_PLAY.md)**　·　**[背景設定集](docs/setting/README.md)**
 
 ## Status
-M0 — Repository Foundation. 設計與開發流程初始化；遊戲尚未實作，尚無可玩版本。所有 Proposed 項目需人類確認。
+Prototype 0.1：事務所 → 案件 001 → Boss → 回到事務所，可以完整遊玩。依專案擁有者指示，不再遵照原本的 M0～M7 里程碑。
 
 ## Scope
-- Godot 4.x / 3D World + 2D Sprite；GDScript-first（Proposed）。
-- 單人優先，Windows/macOS 為目標平台（Proposed）。
-- 3–4 種初始探員；小潔保留黑色和服、紅色大蝴蝶結與純黑貓。
-- 七種傷害類型、兩種裝甲、對應抗性；數值計算可隱藏於玩家端。
-- 第一個小關卡：任務、探索、戰鬥、返回事務所。關卡細節 Proposed。
+- Godot 4.8，全 3D 賽璐璐畫風，Windows 與 macOS。
+- 一到四人合作，房主制。IP 直連可用；Steam 大廳已實作，尚待實機測試。
+- 四位探員、25 種探員技能（含普通攻擊）、三種敵人與 Boss「守燈人」。
+- 七種傷害類型、兩種護甲，公式見 [COMBAT_SPEC](docs/COMBAT_SPEC.md)。
 
 ## Design documents
 - [背景設定集（中文）](docs/setting/README.md)
-- [World building](docs/WORLD_BUILDING.md)
 - [Combat specification](docs/COMBAT_SPEC.md)
-- [Art style bible](docs/ART_STYLE_BIBLE.md)
-- [Character design](docs/CHARACTER_DESIGN.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Test plan](docs/TEST_PLAN.md)
 - [AI development rules](AGENTS.md)
 
 ## Workflow
 GitHub Issue → feature branch → implementation and tests → pull request → human review/playtest → human merge. M0 bootstrap is the only direct-main exception. See [Issues](https://github.com/crazylittleJ/dream_exploration_agency/issues).
 
 ## Rights
-Public repository does not grant a license by itself. Code and art licensing are pending owner decision. No third-party or reference art is included in M0. Do not upload assets without verified rights and owner approval.
+Public repository does not grant a license by itself. Code and art licensing are pending owner decision. 素材來源見 [ARCHITECTURE](docs/ARCHITECTURE.md#素材來源)。Do not upload assets without verified rights and owner approval.

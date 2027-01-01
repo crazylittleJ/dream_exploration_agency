@@ -42,5 +42,6 @@ const STAGES: Array = [
 		"phase3": [["surprised", "請等一下。它為什麼……不追過來了？"]],
 		"done": [["surprised", "原來如此。它不是在破壞記憶……它一直在保護這裡。"], ["smile", "燈亮了。探員，請帶著這份光回來吧。"]]},
 ]
+const RETRY: Array = [["serious", "我把連結調得更穩定了。這次承受的衝擊應該會小一些，請再試一次。"]]
 const DOWNED: Array = [["worry", "有探員的同步率過低！請先去幫忙，任務可以等。"]]
 const SOLO_SAVE: Array = [["worry", "請撐住！我來替您重新同步……這個方法只能用一次。"]]

@@ -68,6 +68,7 @@ func build() -> void:
 	for i in 28: var a := TAU * i / 28; var q := middle + Vector3(sin(a), 0, cos(a)) * 15.4; if absf(a) > 0.24 and absf(a - TAU) > 0.24: block(q + Vector3(0, 2, 0), Vector3(3.7, 4, 0.5), 1, rad_to_deg(a)); put("Town/fence", q, rad_to_deg(a), Vector3.ZERO, 1, 1.25); if i % 4 == 2 and absf(a - PI) > 0.5: put("Town/sakura", middle + Vector3(sin(a), 0, cos(a)) * 17.6, i * 40, Vector3.ZERO, 1, 1.3, 0.03)
 	var L: Array = []; for a in [50, 130, -50, -130, 90, -90]: L.append(middle + Vector3(sin(deg_to_rad(a)), 0, cos(deg_to_rad(a))) * 10.6)
 	lamp_spots.tower = L; spawns.tower = [middle + Vector3(9, 0, -7), middle + Vector3(-9, 0, -7), middle + Vector3(11, 0, 3), middle + Vector3(-11, 0, 3), middle + Vector3(6, 0, 10), middle + Vector3(-6, 0, 10)]
+	for s in [-1, 1]: block(Vector3(s * 4.9, 5.0, -101.5), Vector3(3.2, 4, 0.6)); put("Town/fence", Vector3(s * 4.6, 3.0, -101.5), 0, Vector3.ZERO, 1, 1.25)
 	# 遠景
 	for i in 9: put("Town/house_%s" % ["a", "b", "c"][i % 3], Vector3(-34 + i * 8.6, 0, 24), 180)
 	for i in 5: put("Town/tree", Vector3(24 + (i % 2) * 5, -0.2, -14 + i * 7), i * 50, Vector3.ZERO, 1, 1.4, 0.02); put("Town/house_%s" % ["b", "c", "a"][i % 3], Vector3(18.5, -0.2, -12 + i * 6.5), 90); put("Town/house_%s" % ["a", "b", "c"][i % 3], Vector3(-17.5 - (i % 2), 0, -20 - i * 7.5), 90); put("Town/house_%s" % ["c", "a", "b"][i % 3], Vector3(17.5 + (i % 2), 0, -20 - i * 7.5), -90)
