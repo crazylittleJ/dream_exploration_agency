@@ -1,6 +1,6 @@
 class_name Fx
 ## 視覺特效。全部用程式產生，不需要貼圖。
-const KIND := {"ring": 0, "zone": 1, "warn": 2, "cone": 3, "shock": 4, "wall": 5, "slash": 6}
+const KIND := {"ring": 0, "zone": 1, "warn": 2, "cone": 3, "shock": 4, "wall": 5, "slash": 6, "border": 7}
 static var _dot: Texture2D
 static var _pm := {}
 

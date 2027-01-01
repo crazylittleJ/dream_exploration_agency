@@ -62,7 +62,7 @@ func _mission(a: Avatar) -> void:
 		if d < 1.6 and a.hp < a.max_hp * 0.4: a.try_dash()
 		return
 	match world.phase:
-		"walk": _go(world.SPAWNS[world.stage + 1] + Vector3(Net.my_id() % 3 - 1, 0, -2.5))
+		"walk": _go(world.SPAWNS[mini(world.stage + 1, 3)] + Vector3(Net.my_id() % 3 - 1, 0, -2.5))
 		"yard": _go(Vector3(Net.my_id() % 3 - 1, 1.2, -87))
 		"photo": _go(world.town.photo + Vector3(0.6, 0, 1.6)); if Combat.flat3(a.global_position - world.town.photo) < 2.4 and _t > 0.5: _t = 0.0; world.use_pressed()
 		"fight", "boss": _go(world.SPAWNS[world.stage] + Vector3(0, 0, -6))

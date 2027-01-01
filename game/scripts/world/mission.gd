@@ -24,7 +24,7 @@ var _saves := {}
 var _begun := false
 
 func build() -> void:
-	StageKit.sky(self, Color("8d90dc"), 0.62, Color("b4c0ff"), 0.62, Color("23244d"), 0.012); town = preload("res://scripts/world/town_level.gd").new(); add_child(town); town.build(); level = town
+	StageKit.sky(self, Color("7f86dd"), 0.40, Color("aab8ff"), 0.46, Color("161838"), 0.014); town = preload("res://scripts/world/town_level.gd").new(); add_child(town); town.build(); level = town
 	for k in ["station", "street", "river", "tower"]:
 		groups[k] = []
 		for p in town.lamp_spots[k]: var l := preload("res://scripts/world/lamp.gd").new(); l.world = self; l.id = lamps.size(); l.position = p; add_child(l); lamps.append(l); groups[k].append(l)
@@ -41,7 +41,7 @@ func peer_ready(id: int) -> void:
 		if Net.roster.values().all(func(c): return c.loaded) or started + 12.0 < Time.get_ticks_msec() / 1000.0: _begin()
 		return
 	if id == 1: return
-	Net.tell_peer(id, "full", [stage, opened, goal]); _owed[id] = clampi(stage, 0, 3); _next_offer(id)
+	Net.tell_peer(id, "full", [stage, opened, goal, phase]); _owed[id] = clampi(stage, 0, 3); _next_offer(id)
 func _begin() -> void:
 	_begun = true; var s := int(data.get("stage", 0)); for i in s: _open(["station", "street", "river"][i]); if i == 2: _open("home")
 	_start(s); for id in Net.roster: _owed[id] = s; _next_offer(id)
@@ -69,7 +69,7 @@ func _physics_process(dt: float) -> void:
 			_waves(S)
 			if stage == 0: if _wave >= S.waves.size() and _queue.is_empty() and enemies().is_empty(): _done()
 			if stage == 1:
-				_meter = clampf(_meter + (dt / S.hold if lit >= S.need else (-dt / (S.hold * 4.0) if lit == 0 else 0.0)), 0.0, 1.0)
+				_meter = minf(_meter + dt / S.hold * minf(float(lit) / lamps_needed(), 1.0), 1.0)      # 燈不夠就變慢，但不會倒退
 				if _wave >= S.waves.size() and _t > S.waves[-1].at + 18.0: _t = S.waves[-1].at - 2.0; _wave -= 1      # 還沒穩定就繼續來
 				if _meter >= 1.0: _banish(); _done()
 		"yard":
@@ -82,6 +82,7 @@ func _physics_process(dt: float) -> void:
 			var in_ := agents().filter(func(a): return a.alive() and a.net_pos.z < ENTER_Z[stage + 1]).size(); var n := agents().filter(func(a): return a.alive()).size()
 			if in_ > 0 and (stage + 1 < 3 or in_ >= n or _meter > 1.0): _start(stage + 1)
 			elif in_ > 0: _meter += dt / 10.0        # 最後一段等大家到齊，最多等十秒
+func lamps_needed() -> int: return clampi(Net.count() + 1, 2, Case001.STAGES[1].need)
 func _waves(S: Dictionary) -> void:
 	while _wave < S.waves.size() and _t >= S.waves[_wave].at: _add(S.waves[_wave].who, _sid()); _wave += 1
 func _add(who: Dictionary, where: String) -> void:
@@ -152,13 +153,16 @@ func _stats() -> Array: return Net.roster.values().map(func(c): return {"name": 
 func lamp_changed(l: Node, who: int) -> void: if l.lit: _stat(who, "lamps", 1); Net.tell("lamp_said", [l.id, l.lit])
 
 # ------------------------------------------------------------------ 所有人：收到房主的通知
-func net_stage(i: int) -> void: stage = i; spawn = SPAWNS[i]; hud.chapter(Case001.STAGES[i].name); Sfx.music("boss" if i == 3 else "town")
+func net_stage(i: int) -> void:
+	stage = i; spawn = SPAWNS[i]; if i != 3: hud.chapter(Case001.STAGES[i].name)
+	Sfx.music("boss" if i == 3 else "town")
 func net_goal(p: String, g: String) -> void:
 	if not Net.is_host(): phase = p; goal = g
 	hud.set_goal(g, p == "fight" and stage == 1)
 func net_say(lines: Array) -> void: hud.say(lines)
 func net_open(id: String) -> void: town.open(id); Sfx.play("gate", -4.0)
-func net_full(i: int, ids: Array, g: String) -> void:
+func net_full(i: int, ids: Array, g: String, ph: String) -> void:
+	phase = ph
 	stage = i; spawn = SPAWNS[i]; goal = g; for k in ids: town.open(k)
 	if local: local.global_position = SPAWNS[i] + Vector3(0.5, 0.3, 0); rig.snap(local.global_position)
 	hud.set_goal(g, false); if i == 3: net_arena(true)
@@ -201,4 +205,7 @@ func markers() -> Array:
 	if phase == "photo": r.append([town.photo + Vector3(0, 1.8, 0), "查", Color("ffe6a8")])
 	for a in agents(): if a != local and not a.has(Unit.AWAY): r.append([a.global_position + Vector3(0, 2.0, 0), "救" if a.has(Unit.DOWN) else "", Color("ff7a88") if a.has(Unit.DOWN) else a.info.color])
 	return r
-func _process(dt: float) -> void: super(dt); var p := get_node_or_null("Petals"); if p and local: p.global_position = local.global_position + Vector3(0, 8, 0)
+func _process(dt: float) -> void:
+	super(dt)
+	if stage == 1 and phase == "fight": hud.set_goal("%s　%d／%d 盞" % [goal, groups.street.filter(func(l): return l.lit).size(), lamps_needed()], true)
+	var p := get_node_or_null("Petals"); if p and local: p.global_position = local.global_position + Vector3(0, 8, 0)

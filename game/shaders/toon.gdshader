@@ -16,7 +16,7 @@ void fragment() {
 	tone = vec3(lit.a, shade.a < 0.01 ? 0.0 : shade.a, (0.5 - UV.y) * 4.0);
 	float edge = smoothstep(0.62, 0.74, 1.0 - abs(dot(NORMAL, VIEW)));
 	if (lit.a > 0.99) { ALBEDO = vec3(0.0); EMISSION = lit.rgb * 1.15; tone = vec3(0.0); }
-	else { ALBEDO = mix(col, flash.rgb, flash.a); EMISSION = flash.rgb * flash.a * 0.6 + rim.rgb * rim.a * edge * smoothstep(-0.2, 0.6, NORMAL.y); }
+	else { ALBEDO = mix(col, flash.rgb, flash.a); EMISSION = col * 0.10 + flash.rgb * flash.a * 0.6 + rim.rgb * rim.a * edge * smoothstep(-0.2, 0.6, NORMAL.y); }
 }
 void light() {
 	float d = (dot(NORMAL, LIGHT) * 0.5 + 0.5) * (tone.y == 0.0 ? 1.0 : tone.y) + tone.z;

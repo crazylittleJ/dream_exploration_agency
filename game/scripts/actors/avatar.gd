@@ -51,6 +51,7 @@ func _ready() -> void:
 	setup_body(4, 1 | 2)
 	ring = Fx.disc_mesh(0.62, "ring", info.get("color", Color.WHITE)); ring.position.y = 0.05; add_child(ring)
 	tag = Label3D.new(); tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED; tag.font = UI.font(); tag.font_size = 40; tag.pixel_size = 0.0062; tag.outline_size = 12; tag.outline_modulate = Color(0.06, 0.05, 0.12, 0.9); tag.position.y = 2.15; tag.no_depth_test = true; tag.modulate = info.get("color", Color.WHITE).lightened(0.45); tag.visible = not mine; add_child(tag)
+	var glow := OmniLight3D.new(); glow.light_color = Color("ffe9cf").lerp(info.color, 0.25); glow.light_energy = 0.55; glow.omni_range = 3.6; glow.omni_attenuation = 1.1; glow.position = Vector3(0, 2.0, 0.9); add_child(glow)      # 讓探員在暗處也看得清楚
 	_last = global_position
 
 # ------------------------------------------------------------------ 動作樹

@@ -8,7 +8,7 @@ const DIM := Color(1, 1, 1, 0.62)
 static var _sans: Font
 static var _bold: Font
 static var _serif: Font
-static func _var(path: String, w: int) -> Font: var f := FontVariation.new(); f.base_font = load(path); f.variation_opentype = {"wght": w}; return f
+static func _var(path: String, w: int) -> Font: var f := FontVariation.new(); f.base_font = load(path); f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): w}; return f
 static func font() -> Font:
 	if _sans == null: _sans = _var("res://assets/fonts/NotoSansTC.ttf", 500)
 	return _sans

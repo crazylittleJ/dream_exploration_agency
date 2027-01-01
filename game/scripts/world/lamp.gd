@@ -15,12 +15,12 @@ var _bar: MeshInstance3D
 var _glow := 0.0
 func _ready() -> void:
 	add_child(Kit.make("Town/lamp", Vector3.ZERO, 0, 1.0, 0.0, false)); _glass_on = Kit.make("Town/lamp_on", Vector3.ZERO, 0, 1.0, 0.0, false); _glass_off = Kit.make("Town/lamp_off", Vector3.ZERO, 0, 1.0, 0.0, false); add_child(_glass_on); add_child(_glass_off)
-	_light.position.y = 3.0; _light.light_color = Color("ffb765"); _light.omni_range = RADIUS * 1.75; _light.omni_attenuation = 0.75; _light.light_energy = 0.0; add_child(_light); _ring = Fx.disc_mesh(RADIUS, "ring", Color("ffc77d")); _ring.position.y = 0.06; add_child(_ring)
+	_light.position.y = 3.0; _light.light_color = Color("ffa03e"); _light.omni_range = RADIUS * 1.75; _light.omni_attenuation = 0.8; _light.light_energy = 0.0; add_child(_light); _ring = Fx.disc_mesh(RADIUS, "border", Color("ffcf8a")); _ring.position.y = 0.06; add_child(_ring)
 	_bar = Fx.disc_mesh(0.95, "warn", Color("ffd48a")); _bar.position.y = 0.08; add_child(_bar)
 	var b := StaticBody3D.new(); b.collision_layer = 2; b.collision_mask = 0; var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.25; s.height = 2.0; c.shape = s; c.position.y = 1.0; b.add_child(c); add_child(b); _refresh()
 func _process(dt: float) -> void:
-	_glow = lerpf(_glow, 1.0 if lit else 0.0, 1.0 - exp(-6.0 * dt)); _light.light_energy = _glow * (2.1 + 0.10 * sin(Time.get_ticks_msec() * 0.004 + id)); _light.visible = _glow > 0.02
-	(_ring.material_override as ShaderMaterial).set_shader_parameter("alpha", _glow * 0.55); _bar.visible = level > 0.01 and level < 0.99; (_bar.material_override as ShaderMaterial).set_shader_parameter("t", level)
+	_glow = lerpf(_glow, 1.0 if lit else 0.0, 1.0 - exp(-6.0 * dt)); _light.light_energy = _glow * (2.9 + 0.12 * sin(Time.get_ticks_msec() * 0.004 + id)); _light.visible = _glow > 0.02
+	(_ring.material_override as ShaderMaterial).set_shader_parameter("alpha", _glow * 0.9); _bar.visible = level > 0.01 and level < 0.99; (_bar.material_override as ShaderMaterial).set_shader_parameter("t", level)
 func _refresh() -> void: _glass_on.visible = lit; _glass_off.visible = not lit
 ## 收到最新狀態（所有人）
 func apply(l: bool, v: float) -> void:

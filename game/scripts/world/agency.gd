@@ -13,7 +13,7 @@ var _lamp_t := 0.0
 
 func build() -> void:
 	peaceful = true; spawn = Vector3(0.5, 0, 3.2); StageKit.sky(self, Color("c79fa0"), 0.50, Color("ffdcb0"), 0.42, Color("120f22"), 0.0, Vector3(-58, 24, 0)); room = StageKit.new(); add_child(room)
-	var wood := StageKit.ground_mat(4, "b9805a", "96623f"); room.floor_rect(-8, 8, -5.5, 6, 0, wood, 8.0)
+	var wood := StageKit.ground_mat(4, "b9805a", "96623f"); room.floor_rect(-9, 9, -5.5, 13, 0, wood, 8.0)
 	var rug := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 2.05; cy.bottom_radius = 2.05; cy.height = 0.03; cy.radial_segments = 48; rug.mesh = cy; rug.material_override = StageKit.ground_mat(5, "a13d49", "8a3244", Vector2(0.5, 1.6)); rug.position = Vector3(0.5, 0.015, 1.6); room.add_child(rug)
 	# 牆
 	var wall := StandardMaterial3D.new(); wall.albedo_color = Color("7a4f4a"); wall.roughness = 1.0; var trim := StandardMaterial3D.new(); trim.albedo_color = Color("4a2f33"); trim.roughness = 1.0
@@ -35,7 +35,7 @@ func build() -> void:
 	var c := Toon.spawn("Cat"); cat = Node3D.new(); c.root.position = Vector3(0.262, 0, -0.055); cat.add_child(c.root); add_child(cat); cat.position = Vector3(-4.25, 0.78, -2.85); cat.rotation_degrees.y = 30; var ca: AnimationPlayer = c.root.find_child("AnimationPlayer", true, false); ca.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR; ca.play("Idle")
 	spots.append({"pos": kiyone.position, "r": 1.9, "text": "和小潔說話", "call": talk}); spots.append({"pos": Vector3(7.0, 0, -4.2), "r": 1.9, "text": "更換探員", "call": func(): hud.show_agents()}); spots.append({"pos": Vector3(-0.9, 0, -4.9), "r": 1.5, "text": "查看任務板", "call": func(): hud.say([["normal", "案件 001「%s」。委託人已經同意連結。" % Case001.TITLE], ["normal", "其他案件還在整理中，請再等我一下。"]])})
 	spots.append({"pos": Vector3(-4.3, 0, -1.9), "r": 1.1, "text": "摸摸黑貓", "call": func(): Sfx.play("meow", -4.0); Fx.burst(self, cat.position + Vector3(0, 0.6, 0), Color("ff8fa8"), 6, 1.2, 0.16, 0.8)})
-	rig.zoom = 0.86; Sfx.music("agency"); _greet.call_deferred()
+	rig.zoom = 0.94; rig.base_pitch = 42.0; rig.bounds = Rect2(-2.6, -2.2, 5.0, 2.4); Sfx.music("agency"); _greet.call_deferred()
 func _bar(p: Vector3, s: Vector3, m: Material) -> void: var b := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = s; b.mesh = x; b.material_override = m; b.position = p; room.add_child(b)
 
 func _greet() -> void:

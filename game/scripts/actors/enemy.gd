@@ -112,7 +112,7 @@ func _minion(dt: float) -> Vector3:
 				face(l.global_position)
 				if state != CAST2: set_state(CAST2)
 			elif state != MOVE: set_state(MOVE)
-			if state == CAST2: l.snuff(dt / 3.6 * speed_scale()); if _t > 1.2: _t = 0.0; _seen_state = -1
+			if state == CAST2: l.snuff(dt / 4.8 * speed_scale()); if _t > 1.2: _t = 0.0; _seen_state = -1
 			if state == MOVE: var w := _walk(l.global_position, dt); face(global_position + w); return w
 			return Vector3.ZERO
 	if _target == null: if state != IDLE: set_state(IDLE)

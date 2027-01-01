@@ -14,9 +14,9 @@ func _put(v: Node, model: String, anim: String, at: float, mood: String) -> Node
 func shot(model: String, out: String, look: Vector3, h: float, yaw: float, size: Vector2i, mood: String, anim: String) -> void:
 	var v := _stage(size); _put(v, model, anim, 0.1, mood); var c := Camera3D.new(); c.fov = 22; v.add_child(c); var d := h / 2 / tan(deg_to_rad(11)); c.position = look + Vector3(sin(deg_to_rad(yaw)), 0.06, cos(deg_to_rad(yaw))) * d; c.look_at(look); await _save(v, out)
 func group() -> void:
-	var v := _stage(Vector2i(1400, 1140)); var P := [["Vanguard", -1.05, -0.5, 16, "Idle", 0.2], ["Pyromancer", 0.42, -0.9, -8, "Idle", 0.6], ["Cryomancer", 1.15, -0.45, -22, "Idle", 0.3], ["Ranger", -0.48, -0.2, 12, "Idle", 0.1], ["Kiyone", 0.20, 0.55, -4, "Idle", 0.15]]
+	var v := _stage(Vector2i(1400, 1140)); var P := [["Vanguard", -1.05, -0.5, 16, "Idle", 0.2], ["Pyromancer", 0.66, -0.55, -10, "Idle", 0.6], ["Cryomancer", 1.32, -0.25, -20, "Idle", 0.3], ["Ranger", -0.52, -0.2, 12, "Idle", 0.1], ["Kiyone", 0.06, 0.55, 2, "Idle", 0.15]]
 	for p in P: var n := _put(v, p[0], p[4], p[5], "smile" if p[0] == "Kiyone" else ""); n.position = Vector3(p[1], 0, p[2]); n.rotation_degrees.y = p[3]; n.scale = Vector3.ONE * (1.0 if p[0] == "Kiyone" else 1.12)
-	var c := _put(v, "Cat", "Idle", 0.1, ""); c.position = Vector3(0.98, 0, 0.75); var k := Camera3D.new(); k.fov = 24; v.add_child(k); k.position = Vector3(0.05, 1.45, 6.6); k.look_at(Vector3(0.05, 0.98, 0)); await _save(v, "title")
+	var c := _put(v, "Cat", "Idle", 0.1, ""); c.position = Vector3(0.80, 0, 0.85); var k := Camera3D.new(); k.fov = 20.5; v.add_child(k); k.position = Vector3(0.14, 1.45, 6.9); k.look_at(Vector3(0.14, 0.98, 0)); await _save(v, "title")
 func _save(v: SubViewport, out: String) -> void:
 	for i in 4: await RenderingServer.frame_post_draw
 	v.get_texture().get_image().save_png("res://assets/portraits/%s.png" % out); v.queue_free()

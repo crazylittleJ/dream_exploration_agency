@@ -17,6 +17,7 @@ const RETURN_FAIL: Array = [
 	["worry", "您的意識已經平安回來了……太好了。"],
 	["normal", "夢境還在那裡。等您休息好，我們再試一次。"],
 ]
+## hold = 守燈所需秒數；need = 最多需要幾盞（單人 2 盞、兩人以上 3 盞）
 ## 波次：at = 本段開始後幾秒；who = {敵人: 數量}（單人基準，人數越多越多）
 const STAGES: Array = [
 	{"id": "station", "name": "車站前", "goal": "點亮車站前的街燈", "fight": "擊退影子居民",
@@ -25,7 +26,7 @@ const STAGES: Array = [
 		"waves": [{"at": 1.5, "who": {"dweller": 3}}, {"at": 13.0, "who": {"dweller": 4}}, {"at": 27.0, "who": {"dweller": 5}}],
 		"done": [["smile", "附近安靜下來了。這塊碎片……裡面有一種新的感覺，請收下。"]]},
 	{"id": "street", "name": "商店街", "goal": "點亮商店街的街燈", "fight": "守住街燈，直到記憶穩定", "hold": 75.0, "need": 3,
-		"enter": [["worry", "商店街……招牌都還在，卻一個人也沒有。"], ["serious", "至少讓三盞燈同時亮著，這裡的記憶就會慢慢穩定下來。"]],
+		"enter": [["worry", "商店街……招牌都還在，卻一個人也沒有。"], ["serious", "讓街燈一起亮著，這裡的記憶就會慢慢穩定下來。燈越多越快。"]],
 		"lit": [["serious", "有拿著長桿的影子！牠們不會理您，只想把燈熄掉。請優先攔下來。"]],
 		"waves": [{"at": 3.0, "who": {"dweller": 3}}, {"at": 12.0, "who": {"snuffer": 1, "dweller": 2}}, {"at": 26.0, "who": {"snuffer": 2, "dweller": 2}}, {"at": 42.0, "who": {"dweller": 5, "snuffer": 1}}, {"at": 58.0, "who": {"snuffer": 2, "dweller": 4}}, {"at": 76.0, "who": {"snuffer": 2, "dweller": 4}}, {"at": 96.0, "who": {"snuffer": 2, "dweller": 5}}],
 		"done": [["smile", "穩定下來了。您聽，遠遠的……好像有人在打招呼。"]]},

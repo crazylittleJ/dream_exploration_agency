@@ -11,7 +11,7 @@ func _ready() -> void:
 	if a.has("bot") or a.has("test"): Prefs.persist = false
 	Game.bot = a.get("bot", ""); var port := int(a.get("port", Net.PORT))
 	if a.has("watch"):
-		var o: Node = load("res://dev/observer.gd").new(); o.limit = float(a.watch); o.dir = a.get("shots", ""); o.every = float(a.get("every", "0")); o.until = a.get("until", "win"); o.at = Array(a.get("at", "").split(",", false)).map(func(x): return float(x)); get_tree().root.add_child.call_deferred(o); Engine.time_scale = float(a.get("speed", "1")); Engine.max_physics_steps_per_frame = 32; seed(int(a.get("seed", "1")))
+		var o: Node = load("res://dev/observer.gd").new(); o.limit = float(a.watch); o.dir = a.get("shots", ""); o.every = float(a.get("every", "0")); o.until = a.get("until", "win"); o.todo = a.get("do", ""); o.at = Array(a.get("at", "").split(",", false)).map(func(x): return float(x)); get_tree().root.add_child.call_deferred(o); Engine.time_scale = float(a.get("speed", "1")); Engine.max_physics_steps_per_frame = 32; seed(int(a.get("seed", "1")))
 	if a.has("solo"): Net.start_solo()
 	elif a.has("host"):
 		if not Net.host_enet(port): get_tree().quit(3); return

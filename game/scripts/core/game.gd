@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func _swap(node: Node, where: String) -> void:
 	if screen: screen.queue_free(); screen.get_parent().remove_child(screen)
-	screen = node; place = where; node.name = "Screen"; get_tree().root.get_node("Main").add_child(node)
+	screen = node; place = where; node.name = "Screen"; (get_tree().root.get_node_or_null("Main") if get_tree().root.has_node("Main") else get_tree().root).add_child(node)
 
 func to_opening() -> void: _swap(load("res://scripts/ui/opening.gd").new(), "opening")
 func to_menu() -> void:

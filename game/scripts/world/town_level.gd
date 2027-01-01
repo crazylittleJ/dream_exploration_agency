@@ -21,7 +21,7 @@ func open(id: String) -> void:
 		else: t.tween_property(n, "scale:y", 0.01, 0.8); t.tween_callback(n.queue_free)
 
 func build() -> void:
-	var cob := ground_mat(0, "8587a6", "6c6e92"); var earth := ground_mat(1, "7f7891", "6c6682"); var grass := ground_mat(2, "4f7a6c", "42695f"); var plaza := ground_mat(3, "8f90b0", "74769a", Vector2(middle.x, middle.z)); var stairs := ground_mat(6, "a0a2bd", "8a8cab"); var deck := ground_mat(4, "a8704f", "86563f")
+	var cob := ground_mat(0, "94909a", "77737f"); var earth := ground_mat(1, "8a7f86", "776c76"); var grass := ground_mat(2, "4f7a6c", "42695f"); var plaza := ground_mat(3, "9c97a2", "7f7a88", Vector2(middle.x, middle.z)); var stairs := ground_mat(6, "aaa6b2", "928e9c"); var deck := ground_mat(4, "a8704f", "86563f")
 	# ---------------- 車站前 z 14..-13
 	floor_rect(-14, 14, -13, 15, 0, cob); floor_rect(-40, -14, -20, 24, -0.2, earth); floor_rect(14, 40, -20, 24, -0.2, grass)
 	put("Town/station", Vector3(-12.6, 0, 3.5), 90, Vector3(11, 5, 4.4)); board_text(Vector3(-10.10, 2.95, 3.5), "夢見丘", 90, 0.0046); put("Town/train", Vector3(-19.5, -0.2, 3), 90); floor_rect(-22.5, -16.8, -14, 20, -0.15, ground_mat(6, "6f7190", "5b5d7c")); put("Town/mailbox", Vector3(-9.2, 0, -3.6), 90, Vector3(0.6, 1.3, 0.6), 2); put("Town/vending", Vector3(-10.1, 0, -5.4), 90, Vector3(1.0, 1.9, 0.8)); put("Town/vending", Vector3(-10.1, 0, -6.6), 90, Vector3(1.0, 1.9, 0.8)); put("Town/bench", Vector3(-8.8, 0, 8.4), 90, Vector3(1.8, 0.8, 0.6), 2)
