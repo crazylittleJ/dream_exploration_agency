@@ -1,0 +1,65 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="D.E.A. 夢境探索事務所"
+config/version="0.1.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+boot_splash/bg_color=Color(0.07, 0.075, 0.14, 1)
+boot_splash/show_image=false
+config/icon="res://assets/icon.png"
+
+[autoload]
+
+Prefs="*res://scripts/core/prefs.gd"
+Sfx="*res://scripts/core/sfx.gd"
+Net="*res://scripts/core/net.gd"
+SteamLobby="*res://scripts/core/steam_lobby.gd"
+Game="*res://scripts/core/game.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[importer_defaults]
+
+scene={
+"animation/import": true,
+"meshes/create_shadow_meshes": false,
+"meshes/ensure_tangents": false,
+"meshes/generate_lods": false,
+"meshes/light_baking": 0
+}
+texture={
+"detect_3d/compress_to": 0,
+"mipmaps/generate": false
+}
+
+[layer_names]
+
+3d_physics/layer_1="牆與地面"
+3d_physics/layer_2="矮物（擋路不擋子彈）"
+3d_physics/layer_3="探員"
+3d_physics/layer_4="敵人"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+limits/opengl/max_lights_per_object=12
+limits/opengl/max_renderable_lights=48
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=2048
+environment/defaults/default_clear_color=Color(0.07, 0.075, 0.14, 1)
+
+[shader_globals]
+
+focus_pos={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}
