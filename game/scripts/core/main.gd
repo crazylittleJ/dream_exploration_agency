@@ -20,5 +20,7 @@ func _ready() -> void:
 		if not Net.host_enet(port): get_tree().quit(3); return
 	elif a.has("join"): Net.join_enet(a.join, port); return
 	else: Game.to_menu() if a.has("menu") else Game.to_opening(); return
+	if a.has("wait"):      # 測試用：等到 N 個人都進來才出發，敵人血量才會照人數計算
+		Game.hosted(); while Net.count() < int(a.wait) or not Net.roster.values().all(func(c): return c.loaded): await get_tree().create_timer(0.2).timeout
 	if a.has("mission"): Game.go("mission", {"stage": int(a.get("stage", "0")), "case": a.get("case", "001")})
 	else: Game.hosted()
