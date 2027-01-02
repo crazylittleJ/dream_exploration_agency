@@ -7,6 +7,8 @@
 | Windows | `DEA.exe` | SmartScreen 出現時，選「其他資訊 → 仍要執行」（程式沒有購買簽章） |
 | macOS | `DEA-macOS.zip` 解壓後的 `.app` | 在「系統設定 → 隱私權與安全性」按「強制打開」 |
 
+檔案在 [Releases 頁面](https://github.com/crazylittleJ/dream_exploration_agency/releases/latest)。公開下載的版本不含 Steam 外掛，只能用 IP 直連或單人遊玩。
+
 從原始碼執行：安裝 [Godot 4.8](https://godotengine.org/download)（標準版，不需要 .NET），匯入 `game/project.godot`，按 F5。
 
 ## 操作

@@ -4,7 +4,7 @@
 
   // 語言切換：記住選擇，網址也能帶 ?lang=en
   function set(l, save) {
-    root.dataset.lang = l; root.lang = l === 'en' ? 'en' : 'zh-Hant'; document.title = titles[l];
+    root.dataset.lang = l; root.lang = l === 'en' ? 'en' : 'zh-Hant-TW'; document.title = titles[l];
     document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === l)); });
     if (save) { try { localStorage.setItem('dea-lang', l); } catch (e) {} var u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); }
   }
