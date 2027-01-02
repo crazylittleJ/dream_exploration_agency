@@ -19,8 +19,9 @@ func _damage() -> void:        # docs/COMBAT_SPEC.md 的測試向量
 func _data() -> void:          # 資料表互相對得上
 	for a in AgentDB.ALL: ok(AgentDB.ALL[a].skills.size() == 3, a + " 需要三個起始技能"); for s in AgentDB.ALL[a].skills: ok(SkillDB.ALL.has(s), "%s 的技能 %s 不存在" % [a, s])
 	for a in AgentDB.ALL: ok(ResourceLoader.exists("res://assets/models/%s.glb" % AgentDB.ALL[a].model) and ResourceLoader.exists("res://assets/portraits/%s.png" % a), a + " 缺少模型或頭像")
-	for s in SkillDB.ALL: var d: Dictionary = SkillDB.ALL[s]; ok(d.type in Damage.TYPES and d.has("shape") and d.has("wind"), "技能 %s 欄位不完整" % s); if d.has("cd"): ok(d.has("glyph") and d.has("desc") and d.cost <= 100, "技能 %s 缺少說明" % s)
-	ok(SkillDB.learnable().size() >= 6, "可領悟的技能太少")
+	for s in SkillDB.ALL: var d: Dictionary = SkillDB.ALL[s]; ok(d.type in Damage.TYPES and d.has("shape") and d.has("wind"), "技能 %s 欄位不完整" % s); if d.has("cd"): ok(ResourceLoader.exists("res://assets/icons/%s.svg" % s) and d.has("desc") and d.cost <= 100, "技能 %s 缺少說明或圖像" % s)
+	ok(SkillDB.learnable().size() >= 6, "可領悟的技能太少"); ok(ResourceLoader.exists("res://assets/icons/jump.svg"), "缺少跳躍的圖像")
+	ok(Avatar.JUMP_LEN < SkillDB.ALL.roll.range * 0.6 and Avatar.JUMP_LEN < SkillDB.ALL.charge.range * 0.6, "跳躍不該和衝刺一樣遠")
 	for e in EnemyDB.ALL: ok(ResourceLoader.exists("res://assets/models/%s.glb" % EnemyDB.ALL[e].model), e + " 缺少模型"); for r in EnemyDB.ALL[e].stats.get("resist", {}): ok(r in Damage.TYPES, "%s 的抗性 %s 不存在" % [e, r])
 	var says: Array = Cases.RETURN_FAIL + Cases.NEXT + Cases.RETRY + Cases.DOWNED + Cases.SOLO_SAVE
 	for code in Cases.ORDER:

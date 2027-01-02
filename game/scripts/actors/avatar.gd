@@ -2,7 +2,10 @@ class_name Avatar
 extends Unit
 ## 探員。自己的移動由自己的電腦決定（手感即時），傷害、冷卻與救援由房主裁定。
 const UPPER := ["spine", "chest", "neck", "head", "hair_sway", "upper_arm.L", "forearm.L", "hand.L", "upper_arm.R", "forearm.R", "hand.R", "weapon"]
-const DASH_CD := 2.2
+const JUMP_CD := 0.9
+const JUMP_LEN := 2.3             ## 原地小跳的距離（加上落地滑步約 2.6）。衝鋒是 6.5、翻滾是 5.5
+const JUMP_T := 0.44              ## 騰空秒數
+const JUMP_H := 0.85              ## 最高點
 const BLEED := 22.0               ## 倒地後多久失去同步
 const REVIVE := 2.2               ## 救援所需秒數
 var agent := ""
@@ -10,7 +13,7 @@ var info := {}
 var energy := 100.0
 var skills: Array = []            ## 技能 id；0 是普通攻擊
 var cds := {}                     ## 技能 → 剩餘冷卻（自己與房主各算各的）
-var dash_cd := 0.0
+var jump_cd := 0.0
 var mine := false
 var bleed := 0.0                  ## 倒地剩餘比例（1→0）；離線時是重生倒數比例
 var saving := 0.0                 ## 被救援的進度 0..1
@@ -21,6 +24,7 @@ var away_t := 0.0
 var busy := 0.0                   ## 攻擊動作中：移動變慢
 var tag: Label3D
 var ring: MeshInstance3D
+var _air := 0.0                  ## 起跳後經過的秒數，0 = 在地上
 var _dash_v := Vector3.ZERO
 var _dash_t := 0.0
 var _tree: AnimationTree
@@ -73,7 +77,7 @@ func _build_tree(ap: AnimationPlayer) -> void:
 	_twist = preload("res://scripts/actors/twist.gd").new(); (model.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(_twist)
 
 func act(a: String, rate := 1.0) -> void:
-	if a == "Dash": _tree.set("parameters/full/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE); return
+	if a in ["Dash", "Jump"]: (_bt.get_node("dash") as AnimationNodeAnimation).animation = a; _tree.set("parameters/full/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE); return
 	if a == "Swing": _swing = not _swing; a = "Swing" if _swing else "SwingBack"
 	if a in ["", "Guard"]: return
 	(_bt.get_node("act") as AnimationNodeAnimation).animation = a; _tree.set("parameters/rate/scale", rate); _tree.set("parameters/upper/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
@@ -82,7 +86,7 @@ func pose(s: String) -> void: if _tree.get("parameters/state/current_state") != 
 # ------------------------------------------------------------------ 每格更新
 func _physics_process(dt: float) -> void:
 	for k in cds: cds[k] = maxf(cds[k] - dt, 0.0)
-	dash_cd = maxf(dash_cd - dt, 0.0); busy = maxf(busy - dt, 0.0)
+	jump_cd = maxf(jump_cd - dt, 0.0); busy = maxf(busy - dt, 0.0)
 	if mine: _drive(dt)
 	else:
 		var goal := net_pos + net_vel * 0.05; global_position = goal if global_position.distance_to(goal) > 4.0 else global_position.lerp(goal, 1.0 - exp(-16.0 * dt))
@@ -100,15 +104,24 @@ func _drive(dt: float) -> void:
 	if global_position.y < -12.0: global_position = world.safe_spot(); velocity = Vector3.ZERO
 	net_pos = global_position; net_vel = velocity
 
-func dash(dir: Vector3, dist: float, t: float) -> void: _dash_v = dir.normalized() * dist / t; _dash_t = t; act("Dash")
+func dash(dir: Vector3, dist: float, t: float, anim := "Dash") -> void: _dash_v = dir.normalized() * dist / t; _dash_t = t; act(anim)
+## 騰空時躲得過貼地的攻擊（技能表標了 low 的招式、號誌橫樑）
+func airborne() -> bool: return _air > 0.04 and _air < JUMP_T * 0.94
+## 起跳：身體沿弧線上升再落下。碰撞位置留在地面，光圈會標出落點
+func leap() -> void: _air = 0.0001; act("Jump"); Fx.burst(world, global_position + Vector3(0, 0.1, 0), Color("fff0d8"), 6, 1.6, 0.16, 0.35)
+func _arc(dt: float) -> void:
+	if _air <= 0.0: return
+	_air += dt; var u := _air / JUMP_T
+	if u < 1.0 and alive(): model.position.y = 4.0 * JUMP_H * u * (1.0 - u); return
+	_air = 0.0; model.position.y = 0.0; if alive(): Fx.disc(world, global_position, 0.75, "shock", Color("fff0d8"), 0.28); Sfx.at("land", global_position, -12.0 if mine else -18.0, randf_range(0.92, 1.1))
 
 func _process(dt: float) -> void:
-	_update_flash(dt); model.rotation.y = lerp_angle(model.rotation.y, facing, 1.0 - exp(-20.0 * dt)) if not has(DOWN) else model.rotation.y
+	_arc(dt); _update_flash(dt); model.rotation.y = lerp_angle(model.rotation.y, facing, 1.0 - exp(-20.0 * dt)) if not has(DOWN) else model.rotation.y
 	var v := (global_position - _last) / maxf(dt, 0.001); _last = global_position; v.y = 0; var sp := v.length(); _run = lerpf(_run, clampf(sp / 3.2, 0.0, 1.0), 1.0 - exp(-12.0 * dt)); _tree.set("parameters/move/blend_amount", _run)
 	if sp > 0.4:
 		var a := wrapf(atan2(v.x, v.z) - model.rotation.y, -PI, PI); var back := absf(a) > deg_to_rad(105.0); if back: a = wrapf(a - PI, -PI, PI)
 		_twist.angle = lerp_angle(_twist.angle, clampf(a, -1.25, 1.25), 1.0 - exp(-12.0 * dt)); _tree.set("parameters/speed/scale", clampf(sp / 5.0, 0.5, 1.6) * (-1.0 if back else 1.0))
-		_steps += sp * dt; if _steps > 1.7 and not has(DOWN): _steps = 0.0; Sfx.play("step", -16.0 if mine else -24.0, randf_range(0.85, 1.15))
+		_steps += sp * dt; if _steps > 1.7 and not has(DOWN) and _air <= 0.0: _steps = 0.0; Sfx.play("step", -16.0 if mine else -24.0, randf_range(0.85, 1.15))
 	else: _twist.angle = lerpf(_twist.angle, 0.0, 1.0 - exp(-12.0 * dt))
 	_tree.set("parameters/guarding/blend_amount", move_toward(float(_tree.get("parameters/guarding/blend_amount")), 1.0 if has(SHIELD) else 0.0, dt * 9.0))
 	pose("down" if has(DOWN) or has(AWAY) else ("help" if has(INTERACT) else ("cheer" if world.cheering else "normal")))
@@ -129,9 +142,12 @@ func start_cast(id: String, d: Vector3) -> void:
 	var s: Dictionary = SkillDB.ALL[id]; cds[id] = s.cd; busy = maxf(busy, minf(s.cd, 0.42)); act(s.anim, clampf(0.50 / maxf(s.cd, 0.17), 0.9, 2.2) if s.cost == 0 else 1.1)
 	if s.shape == "dash" and mine: dash(d, s.range, 0.26 if id == "charge" else 0.34)
 	if s.get("reset", false): cds["pierce"] = 0.0
-func try_dash() -> void:
-	if dash_cd > 0.0 or not alive() or has(STUN) or has(ROOT) or world.frozen: return
-	var mv: Vector2 = world.input.move; var d := Vector3(mv.x, 0, mv.y) if mv.length() > 0.2 else forward(); dash_cd = DASH_CD; dash(d, 3.6, 0.20); Sfx.play("dash", -8.0); Net.ask("dash", [])
+## 空白鍵：往移動方向（站著時往面對的方向）跳一小段
+func try_jump() -> void:
+	if jump_cd > 0.0 or _dash_t > 0.0 or not alive() or has(STUN) or has(ROOT) or world.frozen: return
+	var mv: Vector2 = world.input.move; var d := Vector3(mv.x, 0, mv.y) if mv.length() > 0.2 else forward()
+	var far := maxf(JUMP_LEN, info.speed * JUMP_T * 1.05) if mv.length() > 0.2 else JUMP_LEN      # 跑步中起跳不會變慢
+	jump_cd = JUMP_CD; dash(d, far * (0.6 if has(SLOW) else 1.0), JUMP_T, "Jump"); leap(); Sfx.play("jump", -9.0, randf_range(0.95, 1.08)); Net.ask("jump", [])
 
 # ------------------------------------------------------------------ 房主：倒地、救援、重生
 func _taken_scale(src: int) -> float: return (0.35 if has(SHIELD) and src != uid else 1.0) * (1.0 - 0.13 * mini(world.assist, 3))

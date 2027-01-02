@@ -35,7 +35,7 @@ var _offer: Control
 var _down: Label
 var _marks: Control
 var _me: Label
-var _dash: Control
+var _jump: Control
 
 func _ready() -> void:
 	UI.full(self); mouse_filter = Control.MOUSE_FILTER_IGNORE; _marks = Control.new(); UI.full(_marks); _marks.mouse_filter = Control.MOUSE_FILTER_IGNORE; _marks.draw.connect(_draw_marks); add_child(_marks)
@@ -65,7 +65,7 @@ func _process(dt: float) -> void:
 	if a and is_instance_valid(a):
 		_hp.put(a.hp / a.max_hp); _en.put(a.energy / 100.0); _hp.queue_redraw(); _me.text = "%s　%s" % [Net.roster.get(a.uid, {}).get("name", ""), a.info.name]; _sync_skills(a); var i := 0
 		for c in _skills.get_children():
-			if c == _dash: c.cd = a.dash_cd / Avatar.DASH_CD; c.left = a.dash_cd
+			if c == _jump: c.cd = a.jump_cd / Avatar.JUMP_CD; c.left = a.jump_cd
 			elif i < a.skills.size(): var id: String = a.skills[i]; c.left = a.cds.get(id, 0.0); c.cd = clampf(c.left / SkillDB.ALL[id].cd, 0.0, 1.0) if i > 0 else 0.0; c.dim = a.energy < SkillDB.ALL[id].cost; i += 1
 			c.queue_redraw()
 		_down.text = ("同步率過低　%d\n等待隊友救援" % ceili(a.bleed * Avatar.BLEED) if Net.count() > 1 else "同步率過低") if a.has(Unit.DOWN) else ("正在重新連結　%d" % ceili(a.bleed * 8.0) if a.has(Unit.AWAY) else ""); if a.has(Unit.DOWN) and a.saving > 0.01: _down.text = "隊友正在重新同步　%d%%" % int(a.saving * 100)
@@ -78,10 +78,10 @@ func _sync_skills(a: Avatar) -> void:
 	var pad: bool = world.input.get("pad") == true; var sig: Array = a.skills + [pad, world.peaceful]
 	if sig == _ids: return
 	_ids = sig; for c in _skills.get_children(): _skills.remove_child(c); c.queue_free()
-	if world.peaceful: _dash = null; return
+	if world.peaceful: _jump = null; return
 	var keys: Array = Inp.PAD_KEYS if pad else Inp.SKILL_KEYS
 	for i in 6: var n := Icon.new(a.skills[i] if i < a.skills.size() else "", keys[i], 64.0 if i < 3 else 60.0); _skills.add_child(n)
-	_dash = Icon.new("roll", "A" if pad else "空白", 50.0); _dash.glyph = "躍"; _dash.size_flags_vertical = Control.SIZE_SHRINK_END; _skills.add_child(_dash)
+	_jump = Icon.new("jump", "A" if pad else "空白", 54.0); _jump.size_flags_vertical = Control.SIZE_SHRINK_END; _skills.add_child(_jump)
 func _sync_team() -> void:
 	var want: Array = Net.roster.keys().filter(func(i): return i != Net.my_id())
 	for id in _mates.keys(): if id not in want: _mates[id].root.queue_free(); _mates.erase(id)
@@ -138,8 +138,8 @@ func fade_flash(c: Color, t: float) -> void: _veil.color = c; create_tween().twe
 func show_offer(opts: Array) -> void:
 	hide_offer(); var c := UI.column(14); c.set_anchors_and_offsets_preset(Control.PRESET_CENTER); c.grow_horizontal = Control.GROW_DIRECTION_BOTH; c.grow_vertical = Control.GROW_DIRECTION_BOTH; c.offset_top = -60; c.offset_bottom = -60; var h := UI.label("從記憶碎片中領悟一項能力", 26, UI.GOLD, UI.serif()); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; c.add_child(h); var r := UI.row(18); r.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_child(r)
 	for i in opts.size():
-		var id: String = opts[i]; var s: Dictionary = SkillDB.ALL[id]; var b := Button.new(); b.custom_minimum_size = Vector2(232, 268); var col := SkillDB.color(id); b.add_theme_stylebox_override("normal", UI.box(Color("1b1838").lerp(col, 0.07), 14, Color(col, 0.55), 2, 14)); b.add_theme_stylebox_override("hover", UI.box(Color("1b1838").lerp(col, 0.22), 14, col.lightened(0.3), 3, 14)); b.add_theme_stylebox_override("focus", UI.box(Color(0, 0, 0, 0), 14, UI.GOLD, 3, 14)); b.add_theme_stylebox_override("pressed", UI.box(Color("1b1838").lerp(col, 0.35), 14, UI.GOLD, 3, 14))
-		var v := UI.column(8); UI.full(v); v.offset_left = 16; v.offset_right = -16; v.offset_top = 18; v.offset_bottom = -14; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; var ic := Icon.new(id, "", 84.0); ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(ic); var n := UI.label(s.name, 25, col.lightened(0.5), UI.serif(), false); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n); var k := UI.label("%s　冷卻 %d 秒　能量 %d" % [Damage.LABELS[s.type], int(s.cd), s.cost], 13, UI.DIM, null, false); k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(k); var d := UI.label(s.desc, 17, UI.PAPER, null, false); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; d.custom_minimum_size.x = 196; v.add_child(d); b.add_child(v); b.pressed.connect(func(): Net.ask("pick", [id])); r.add_child(b); if i == 0 and world.input.get("pad"): b.grab_focus()
+		var id: String = opts[i]; var s: Dictionary = SkillDB.ALL[id]; var b := Button.new(); b.custom_minimum_size = Vector2(232, 292); var col := SkillDB.color(id); b.add_theme_stylebox_override("normal", UI.box(Color("1b1838").lerp(col, 0.07), 14, Color(col, 0.55), 2, 14)); b.add_theme_stylebox_override("hover", UI.box(Color("1b1838").lerp(col, 0.22), 14, col.lightened(0.3), 3, 14)); b.add_theme_stylebox_override("focus", UI.box(Color(0, 0, 0, 0), 14, UI.GOLD, 3, 14)); b.add_theme_stylebox_override("pressed", UI.box(Color("1b1838").lerp(col, 0.35), 14, UI.GOLD, 3, 14))
+		var v := UI.column(8); UI.full(v); v.offset_left = 16; v.offset_right = -16; v.offset_top = 18; v.offset_bottom = -14; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; var ic := Icon.new(id, "", 112.0); ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(ic); var n := UI.label(s.name, 25, col.lightened(0.5), UI.serif(), false); n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(n); var k := UI.label("%s　冷卻 %d 秒　能量 %d" % [Damage.LABELS[s.type], int(s.cd), s.cost], 13, UI.DIM, null, false); k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(k); var d := UI.label(s.desc, 17, UI.PAPER, null, false); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; d.custom_minimum_size.x = 196; v.add_child(d); b.add_child(v); b.pressed.connect(func(): Net.ask("pick", [id])); r.add_child(b); if i == 0 and world.input.get("pad"): b.grab_focus()
 	_offer = c; add_child(c); c.modulate.a = 0.0; c.create_tween().tween_property(c, "modulate:a", 1.0, 0.3)
 func hide_offer() -> void: if _offer: _offer.queue_free(); _offer = null
 
@@ -167,9 +167,10 @@ func hide_fail() -> void: if _over_kind == "fail": close()
 func show_pause() -> void:
 	var v := _window("pause", "暫停" if Net.mode == Net.Mode.SOLO else "選單"); _slider(v, "音樂", "music"); _slider(v, "音效", "sound")
 	for p in [["全螢幕", "fullscreen"]] + ([["友軍誤傷", "friendly_fire"]] if Net.is_host() else []): var c := CheckButton.new(); c.text = p[0]; c.button_pressed = Prefs.get(p[1]); c.add_theme_font_override("font", UI.font()); c.add_theme_font_size_override("font_size", 18); c.toggled.connect(func(x): Prefs.set(p[1], x); Prefs.apply(); Prefs.save(); if p[1] == "friendly_fire": world.friendly_fire = x); v.add_child(c)
-	v.add_child(UI.label("移動 WASD　閃避 空白鍵　互動 F\n攻擊 左鍵　技能 右鍵、Q、E、R、C", 15, UI.DIM, null, false)); var L := [UI.button("繼續", close, 20, 300, true)]
+	v.add_child(UI.label("移動 WASD　跳躍 空白鍵　互動 F\n攻擊 左鍵　技能 右鍵、Q、E、R、C", 15, UI.DIM, null, false)); var L := [UI.button("繼續", close, 20, 300, true)]
 	if Net.mode == Net.Mode.ONLINE and Online.service.room != 0: L.append(UI.button("邀請 %s 好友" % Online.service.label, show_invite, 20, 300))
 	if Net.mode == Net.Mode.ENET and Net.is_host(): v.add_child(UI.label("你的 IP：%s　連接埠 %d" % [local_ip(), Net.PORT], 15, UI.GOLD, null, false))
+	if world.local: L.append(UI.button("查看招式", show_skills, 20, 300))
 	if Game.place == "mission": L.append(UI.button("卡住了，回到安全的位置", func(): close(); world.unstick(), 20, 300))
 	if Game.place == "mission" and Net.is_host(): L.append(UI.button("放棄任務，返回事務所", func(): Net.ask("abandon"), 20, 300))
 	L.append(UI.button("離開，回到標題", Game.to_menu, 20, 300)); for b in L: b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
@@ -203,3 +204,14 @@ func show_cases() -> void:
 		r.add_child(UI.label(Cases.name_of(code) + ("　　已結案" if code in Prefs.cleared else ""), 22, UI.PAPER, UI.serif(), false)); r.add_child(UI.label("%s　%s" % [c.crime, c.blurb], 15, UI.DIM, null, false)); b.pressed.connect(func(): Net.set_case(code); Sfx.play("learn", -8.0); close()); v.add_child(b); if on and Net.is_host(): b.grab_focus.call_deferred()
 	if not Net.is_host(): var t := UI.label("由房主決定要出發的案件。", 15, UI.DIM, null, false); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	var x := UI.button("關閉", close, 18, 160); x.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(x)
+
+## 目前探員的招式與說明
+func show_skills() -> void:
+	var a: Avatar = world.local; if a == null: return
+	var v := _window("skills", "%s的招式" % a.info.name, 860); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 14); v.add_child(g); var pad: bool = world.input.get("pad") == true; var keys := ["RT", "LT", "LB", "RB", "X", "Y"] if pad else ["左鍵", "右鍵", "Q", "E", "R", "C"]
+	for i in a.skills.size(): var s: Dictionary = SkillDB.ALL[a.skills[i]]; _skill_row(g, a.skills[i], keys[i], s.name, SkillDB.color(a.skills[i]), ("%s　普通攻擊" % Damage.LABELS[s.type]) if s.cost == 0 else ("%s　冷卻 %s 秒　能量 %d" % [Damage.LABELS[s.type], String.num(s.cd, 1).trim_suffix(".0"), s.cost]), s.desc)
+	_skill_row(g, "jump", "A" if pad else "空白", "跳躍", Color("8fe6c8"), "冷卻 %s 秒" % String.num(Avatar.JUMP_CD, 1), "向前跳一小段。騰空時可以躲過貼地的攻擊。")
+	var x := UI.button("關閉", close, 18, 160, true); x.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(x); x.grab_focus.call_deferred()
+func _skill_row(g: Control, id: String, key: String, name_: String, col: Color, info: String, desc: String) -> void:
+	var r := UI.row(16); r.custom_minimum_size.x = 390; var ic := Icon.new(id, key, 72.0); ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN; r.add_child(ic); var c := UI.column(1); r.add_child(c); g.add_child(r)
+	c.add_child(UI.label(name_, 21, col.lightened(0.45), UI.serif(), false)); c.add_child(UI.label(info, 13, UI.DIM, null, false)); var d := UI.label(desc, 15, UI.PAPER, null, false); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size.x = 298; c.add_child(d)

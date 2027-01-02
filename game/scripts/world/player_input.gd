@@ -9,8 +9,8 @@ const SKILL_KEYS := ["左鍵", "右鍵", "Q", "E", "R", "C"]
 const PAD_KEYS := ["RT", "LT", "LB", "RB", "X", "Y"]
 
 static func setup() -> void:
-	var K := {"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "use": [KEY_F], "dash": [KEY_SPACE], "s2": [KEY_Q], "s3": [KEY_E], "s4": [KEY_R], "s5": [KEY_C], "pause": [KEY_ESCAPE]}
-	var J := {"use": JOY_BUTTON_B, "dash": JOY_BUTTON_A, "s2": JOY_BUTTON_LEFT_SHOULDER, "s3": JOY_BUTTON_RIGHT_SHOULDER, "s4": JOY_BUTTON_X, "s5": JOY_BUTTON_Y, "pause": JOY_BUTTON_START}
+	var K := {"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN], "use": [KEY_F], "jump": [KEY_SPACE], "s2": [KEY_Q], "s3": [KEY_E], "s4": [KEY_R], "s5": [KEY_C], "pause": [KEY_ESCAPE]}
+	var J := {"use": JOY_BUTTON_B, "jump": JOY_BUTTON_A, "s2": JOY_BUTTON_LEFT_SHOULDER, "s3": JOY_BUTTON_RIGHT_SHOULDER, "s4": JOY_BUTTON_X, "s5": JOY_BUTTON_Y, "pause": JOY_BUTTON_START}
 	for a in K:
 		if InputMap.has_action(a): continue
 		InputMap.add_action(a, 0.35); for k in K[a]: var e := InputEventKey.new(); e.physical_keycode = k; InputMap.action_add_event(a, e)
@@ -34,5 +34,5 @@ func _process(_d: float) -> void:
 	else:
 		var cam: Camera3D = world.rig.cam; var m := get_viewport().get_mouse_position(); var o := cam.project_ray_origin(m); var n := cam.project_ray_normal(m); var y := a.global_position.y + 0.9; if n.y < -0.01: aim = o + n * ((y - o.y) / n.y); aim.y = a.global_position.y
 	for i in 6: if Input.is_action_pressed("s%d" % i) and (i == 0 or i == 1 or Input.is_action_just_pressed("s%d" % i)): a.try_cast(i)
-	if Input.is_action_just_pressed("dash"): a.try_dash()
+	if Input.is_action_just_pressed("jump"): a.try_jump()
 	if Input.is_action_just_pressed("use"): world.use_pressed()

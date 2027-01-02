@@ -14,7 +14,7 @@ signal dropped(reason: String)
 enum Mode { NONE, SOLO, ENET, ONLINE }
 const PORT := 24680
 const MAX_PLAYERS := 4
-const VERSION := "0.3.0"
+const VERSION := "0.4.0"
 const JOIN_WAIT := 25.0       ## 加入時最多等幾秒
 
 var mode := Mode.NONE

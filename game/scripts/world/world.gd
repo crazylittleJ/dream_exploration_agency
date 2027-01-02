@@ -138,9 +138,14 @@ func net_cast(uid: int, id: String, dir: Vector3, target: Vector3, pid: int) -> 
 	var u: Unit = units.get(uid); if u == null: return
 	if u is Avatar and not u.mine: u.start_cast(id, dir); u.facing = atan2(dir.x, dir.z)
 	combat.perform(u, id, dir, target, pid)
-func req_dash(id: int) -> void: if units.has(id): Net.tell("dash", [id])
-func net_dash(uid: int) -> void: var u: Unit = units.get(uid); if u is Avatar and not u.mine: u.act("Dash"); if u: Fx.burst(self, u.global_position + Vector3(0, 0.3, 0), u.info.color, 8, 2.0, 0.18, 0.35)
+func req_jump(id: int) -> void:
+	var a: Avatar = units.get(id); if a == null or not a.alive() or (not a.mine and a.jump_cd > 0.15): return
+	if not a.mine: a.jump_cd = Avatar.JUMP_CD
+	Net.tell("jump", [id])
+func net_jump(uid: int) -> void: var u: Unit = units.get(uid); if u is Avatar and not u.mine: u.leap(); Sfx.at("jump", u.global_position, -16.0)
 func enemy_cast(e: Enemy, id: String, dir: Vector3, target: Vector3) -> void: Net.tell("cast", [e.uid, id, dir, target, combat.next_pid()])
+## 跳過了貼地的攻擊
+func net_hopped(uid: int) -> void: var u: Unit = units.get(uid); if u: Fx.text(self, u.global_position + Vector3(0, 2.1, 0), "跳過", Color("bff5d8"))
 func net_bolt_end(pid: int, p: Vector3, bang: bool) -> void: if combat.bolts.has(pid): combat.bolts[pid].finish(p, bang)
 func net_lightning(pts: Array) -> void: for i in pts.size() - 1: Fx.lightning(self, pts[i], pts[i + 1], Damage.COLORS[Damage.NATURE]); Fx.burst(self, pts[i + 1], Damage.COLORS[Damage.NATURE], 6, 2.5, 0.16, 0.3)
 func net_boom(p: Vector3, r: float, c: Color) -> void: Fx.disc(self, p, r * 1.2, "shock", c, 0.4); Fx.burst(self, p + Vector3(0, 0.8, 0), c, 22, 6.0, 0.34, 0.5); Sfx.at("boom", p, -7.0); shake(0.2, p)

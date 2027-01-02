@@ -19,9 +19,13 @@
 | 普通攻擊 | 左鍵（按住連發） | RT |
 | 技能一、二 | 右鍵、Q | LT、LB |
 | 領悟的技能 | E、R、C | RB、X、Y |
-| 閃避 | 空白鍵 | A |
+| 跳躍 | 空白鍵 | A |
 | 互動、點燈、檢票、救人 | F（點燈、檢票與救人要按住） | B |
 | 選單 | Esc | Start |
+
+跳躍會往移動方向跳一小段，站著時往面對的方向跳。騰空時可以躲過貼地的攻擊：號誌橫樑、火牆、守燈人的燈杖重擊、皮箱的啃咬。要拉開距離時，請用衝鋒或翻滾。
+
+不確定圖像代表什麼招式時，按 Esc 選「查看招式」。
 
 萬一角色卡在場景裡，按 Esc 選「卡住了，回到安全的位置」。
 
@@ -78,6 +82,9 @@ python tools/get_godotsteam.py
 | 想改的內容 | 檔案 |
 | --- | --- |
 | 技能傷害、冷卻、說明 | `game/data/skill_db.gd` |
+| 招式圖像 | `tools/art/icons.py`，或直接換掉 `game/assets/icons/招式代號.svg` |
+| 跳躍的距離、高度、冷卻 | `game/scripts/actors/avatar.gd` 最上面的 `JUMP_` 常數 |
+| 黑貓會做的事 | `game/scripts/actors/cat.gd` 的 `idea()` |
 | 探員血量、速度、起始技能 | `game/data/agent_db.gd` |
 | 敵人血量、抗性、人數加成 | `game/data/enemy_db.gd` |
 | 敵人波次、小潔台詞 | `game/data/case_001.gd`、`case_002.gd` |
