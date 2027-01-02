@@ -39,6 +39,18 @@ const ALL := {
 	"e_echo": {"name": "迴聲", "type": D.DARK, "shape": "bolt", "dmg": 12.0, "speed": 8.5, "range": 16.0, "radius": 0.38, "wind": 0.0, "anim": ""},
 	"b_sweep": {"name": "揮燈", "type": D.MELEE, "shape": "cone", "dmg": 24.0, "range": 5.4, "angle": 150.0, "knock": 10.0, "wind": 0.0, "anim": ""},
 	"b_slam": {"name": "燈杖重擊", "type": D.DARK, "shape": "nova", "dmg": 30.0, "radius": 4.2, "knock": 9.0, "wind": 0.0, "anim": ""},
+	"e_case": {"name": "皮箱揮擊", "type": D.MELEE, "shape": "cone", "dmg": 12.0, "range": 2.1, "angle": 110.0, "knock": 5.0, "wind": 0.0, "anim": ""},
+	"e_lunge": {"name": "剪票突刺", "type": D.MELEE, "shape": "lunge", "dmg": 17.0, "range": 7.0, "width": 1.5, "knock": 7.0, "wind": 0.0, "anim": ""},
+	"e_bite": {"name": "啃咬", "type": D.MELEE, "shape": "cone", "dmg": 9.0, "range": 1.6, "angle": 120.0, "knock": 2.0, "wind": 0.0, "anim": ""},
+	"e_mask": {"name": "低語", "type": D.DARK, "shape": "bolt", "dmg": 9.0, "speed": 9.5, "range": 15.0, "radius": 0.32, "prop": "Train/flying_mask", "wind": 0.0, "anim": ""},
+	"d_slash": {"name": "模仿的斬擊", "type": D.MELEE, "shape": "cone", "dmg": 12.0, "range": 2.4, "angle": 110.0, "knock": 3.0, "wind": 0.0, "anim": ""},
+	"d_shot": {"name": "模仿的射擊", "type": D.RANGE, "shape": "bolt", "dmg": 9.0, "speed": 15.0, "range": 14.0, "radius": 0.2, "wind": 0.0, "anim": ""},
+	"d_ice": {"name": "模仿的冰錐", "type": D.FROST, "shape": "bolt", "dmg": 10.0, "speed": 12.0, "range": 14.0, "radius": 0.24, "slow": 0.3, "slow_t": 1.0, "wind": 0.0, "anim": ""},
+	"d_fire": {"name": "模仿的火球", "type": D.FLAME, "shape": "bolt", "dmg": 11.0, "speed": 10.5, "range": 13.0, "radius": 0.3, "splash": 1.3, "wind": 0.0, "anim": ""},
+	"b_mask": {"name": "飛面", "type": D.DARK, "shape": "bolt", "dmg": 14.0, "speed": 10.0, "range": 20.0, "radius": 0.45, "prop": "Train/flying_mask", "wind": 0.0, "anim": ""},
+	"b_lunge": {"name": "強制剪票", "type": D.MELEE, "shape": "lunge", "dmg": 26.0, "range": 12.0, "width": 2.4, "knock": 10.0, "wind": 0.0, "anim": ""},
+	"b_stamp": {"name": "作廢章", "type": D.DARK, "shape": "stamp", "dmg": 26.0, "radius": 2.6, "delay": 1.15, "knock": 6.0, "wind": 0.0, "anim": ""},
+	"b_burst": {"name": "千面", "type": D.DARK, "shape": "nova", "dmg": 32.0, "radius": 6.5, "knock": 11.0, "wind": 0.0, "anim": ""},
 	"b_wave": {"name": "熄滅之風", "type": D.DARK, "shape": "bolt", "dmg": 15.0, "speed": 9.0, "range": 20.0, "radius": 0.5, "wind": 0.0, "anim": ""},
 }
 static func learnable() -> Array: return ALL.keys().filter(func(k): return ALL[k].get("learn", false))

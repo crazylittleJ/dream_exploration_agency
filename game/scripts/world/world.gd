@@ -9,7 +9,8 @@ var input: Node
 var rig: Node3D
 var combat: Combat
 var hud: Control
-var lamps: Array = []
+var lamps: Array = []              ## 會發光、形成安全區的物件
+var gadgets: Array = []            ## 可以按住互動、狀態要同步的物件（街燈、乘客…）
 var frozen := false               ## 過場中，不能動
 var peaceful := false             ## 事務所：不能出招
 var cheering := false
@@ -44,10 +45,10 @@ func _sync_avatars() -> void:
 func spawn_point(i: int) -> Vector3: return spawn + Vector3([0.0, 1.5, -1.5, 3.0][i % 4], 0.1, [0.0, 0.8, 0.8, 0.0][i % 4])
 func agents() -> Array: return units.values().filter(func(u): return u is Avatar)
 func enemies() -> Array: return units.values().filter(func(u): return u is Enemy)
-func minions() -> int: return enemies().filter(func(e): return e.kind != "keeper").size()
+func minions() -> int: return enemies().filter(func(e): return not e.is_boss()).size()
 func nearest_enemy(p: Vector3, r: float, dir := Vector3.ZERO, cone := -1.0) -> Unit:
 	var best: Unit = null
-	for e in enemies(): var d := Combat.flat(e, p); if d < r and e.hp > 0.0 and (cone < 0.0 or Combat.dir_to(p, e).dot(dir) > cone): r = d; best = e
+	for e in enemies(): var d := Combat.flat(e, p); if d < r and e.hp > 0.0 and e.state != Enemy.HIDE and (cone < 0.0 or Combat.dir_to(p, e).dot(dir) > cone): r = d; best = e
 	return best
 func peer_ready(_id: int) -> void: pass
 func peer_left(_id: int, n: String) -> void: Net.tell("toast", ["%s 離開了夢境" % n])
@@ -100,7 +101,7 @@ func _pack() -> PackedByteArray:
 	for a: Avatar in A: b.put_32(a.uid); _put_pos(b, a.net_pos); b.put_u8(int(wrapf(a.facing, 0, TAU) / TAU * 255)); b.put_8(clampi(int(a.net_vel.x * 8), -127, 127)); b.put_8(clampi(int(a.net_vel.z * 8), -127, 127)); b.put_u16(a.flags); b.put_u8(ceili(a.hp / a.max_hp * 255)); b.put_u8(int(a.energy * 2.55)); b.put_u8(int(clampf(a.bleed, 0, 1) * 255)); b.put_u8(int(clampf(a.saving, 0, 1) * 255))
 	b.put_u8(E.size())
 	for e: Enemy in E: b.put_u16(-e.uid); b.put_u8(Enemy.KINDS.find(e.kind)); _put_pos(b, e.global_position); b.put_u8(int(wrapf(e.facing, 0, TAU) / TAU * 255)); b.put_8(clampi(int(e.velocity.x * 8), -127, 127)); b.put_8(clampi(int(e.velocity.z * 8), -127, 127)); b.put_u8(e.flags & 127); b.put_u8(ceili(e.hp / e.max_hp * 255)); b.put_u8(e.state)
-	b.put_u8(lamps.size()); for l in lamps: b.put_u8(int(clampf(l.level, 0, 1) * 254) | 0); b.put_u8(1 if l.lit else 0)
+	b.put_u8(gadgets.size()); for g in gadgets: b.put_u8(int(clampf(g.level, 0, 1) * 254)); b.put_u8(g.state_byte())
 	b.put_u8(int(clampf(meter(), 0, 1) * 255)); return b.data_array
 func meter() -> float: return 0.0
 func set_meter(_v: float) -> void: pass
@@ -115,13 +116,13 @@ func recv_snapshot(raw: PackedByteArray) -> void:
 		var id := -b.get_u16(); var k := b.get_u8(); var p := _get_pos(b); var f := b.get_u8() / 255.0 * TAU; var v := Vector3(b.get_8(), 0, b.get_8()) / 8.0; var fl := b.get_u8(); var h := b.get_u8() / 255.0; var st := b.get_u8(); seen[id] = true
 		var e: Enemy = units.get(id); if e == null: e = _make_enemy(id, Enemy.KINDS[k], p)
 		e.net_pos = p; e.net_vel = v; e.facing = f; e.flags = fl; e.hp = h * e.max_hp; if e.state != st: e.set_state(st)
-	for id in units.keys(): if id < 0 and not seen.has(id): units[id].vanish(); units.erase(id)
-	for i in b.get_u8(): var v := b.get_u8() / 254.0; var l := b.get_u8() == 1; if i < lamps.size(): lamps[i].apply(l, v)
+	for id in units.keys(): if units[id] is Enemy and not seen.has(id): units[id].vanish(); units.erase(id)
+	for i in b.get_u8(): var v := b.get_u8() / 254.0; var s := b.get_u8(); if i < gadgets.size(): gadgets[i].apply_state(s, v)
 	set_meter(b.get_u8() / 255.0)
 func _make_enemy(id: int, kind: String, p: Vector3) -> Enemy:
-	var e := Enemy.new(); e.uid = id; e.world = self; e.setup(kind); e.position = p; e.net_pos = p; units[id] = e; add_child(e); return e
+	var e: Enemy = load(EnemyDB.ALL[kind].get("script", "res://scripts/actors/enemy.gd")).new(); e.uid = id; e.world = self; e.setup(kind); e.position = p; e.net_pos = p; units[id] = e; add_child(e); return e
 func spawn_enemy(kind: String, p: Vector3) -> Enemy:
-	_eid -= 1; p.y = ground_y(p); var e := _make_enemy(_eid, kind, p); var n := Net.count() - 1; e.max_hp *= 1.0 + n * (EnemyDB.BOSS_HP_PER_PLAYER if kind == "keeper" else EnemyDB.HP_PER_PLAYER); e.hp = e.max_hp; return e
+	_eid -= 1; p.y = ground_y(p); var e := _make_enemy(_eid, kind, p); var n := Net.count() - 1; e.max_hp *= 1.0 + n * (e.info.get("hp_per_player", EnemyDB.BOSS_HP_PER_PLAYER) if e.is_boss() else EnemyDB.HP_PER_PLAYER); e.hp = e.max_hp; return e
 
 # ------------------------------------------------------------------ 出招的請求與廣播
 func req_cast(id: int, slot: Variant, dir: Variant, target: Variant, at: Variant) -> void:
@@ -145,11 +146,22 @@ func net_lightning(pts: Array) -> void: for i in pts.size() - 1: Fx.lightning(se
 func net_boom(p: Vector3, r: float, c: Color) -> void: Fx.disc(self, p, r * 1.2, "shock", c, 0.4); Fx.burst(self, p + Vector3(0, 0.8, 0), c, 22, 6.0, 0.34, 0.5); Sfx.at("boom", p, -7.0); shake(0.2, p)
 func net_blocked(uid: int) -> void: var u: Unit = units.get(uid); if u: Fx.text(self, u.center() + Vector3(0, 1, 0), "擋下", Color("bcd4ff")); Sfx.at("guard", u.global_position, -6.0, 1.3)
 func shake(v: float, at: Vector3) -> void: if local: rig.trauma = minf(rig.trauma + v * clampf(1.3 - Combat.flat(local, at) / 14.0, 0.0, 1.0), 1.0)
+## 記下一個危險區域（給自動玩家閃避用）
+func danger(p: Vector3, r: float, t: float) -> void: dangers = dangers.filter(func(d): return d[4] > clock); dangers.append([p, r, 0.0, PI, clock + t])
+## 面具替附近的影子上護盾
+func mask_shield(m: Enemy) -> void:
+	var hit := false
+	for e in enemies(): if e != m and not e.is_boss() and e.state != Enemy.RISE and Combat.flat(e, m.global_position) < 6.5: e.afflict("shield", 1.0, 4.0); hit = true
+	if hit: Net.tell("shielded", [m.uid])
+func net_shielded(uid: int) -> void: var u: Unit = units.get(uid); if u: Fx.disc(self, u.global_position, 6.5, "shock", Color("b58cff"), 0.7); Sfx.at("guard", u.global_position, -8.0, 0.8)
 func warn(e: Enemy) -> void: Net.tell("warn", [e.uid, "glint", 0.0, 0.0, 0.0])
 func warn_shape(e: Enemy, shape: String, r: float, angle: float, t: float) -> void: Net.tell("warn", [e.uid, shape, r, angle, t])
 func net_warn(uid: int, shape: String, r: float, angle: float, t: float) -> void:
 	var e: Unit = units.get(uid); if e == null: return
 	if shape == "glint": Fx.text(self, e.center() + Vector3(0, e.height * 0.6, 0), "！", Color("ff7a88"), 40); return
+	if shape == "lane":                                     # 直線突刺：r 長度、angle 寬度
+		var dir := e.forward(); Fx.lane(self, e.global_position + dir * r * 0.5, e.facing, angle, r, Color("ff5468"), t); for k in 4: danger(e.global_position + dir * r * (k + 0.5) / 4.0, maxf(angle * 0.6, r / 8.0), t)
+		Sfx.at("warn", e.global_position, -6.0); return
 	dangers = dangers.filter(func(d): return d[4] > clock); dangers.append([e.global_position, r, e.facing, deg_to_rad(angle / 2) if shape == "cone" else PI, clock + t])
 	var m := Fx.disc(self, e.global_position, r, "warn" if shape == "circle" else "cone", Color("ff5468"), t, e.facing, deg_to_rad(angle / 2)); m.position.y += 0.03; Sfx.at("warn", e.global_position, -6.0)
 
@@ -178,13 +190,15 @@ func _interact(a: Avatar, dt: float) -> void:
 	for o: Avatar in agents():
 		if o != a and o.has(Unit.DOWN) and Combat.flat(o, a.global_position) < 2.0: a.flags |= Unit.INTERACT; o.saving += dt / Avatar.REVIVE; if o.saving >= 1.0: o.revive(0.45); _stat(a.uid, "revives", 1); Net.tell("revived", [o.uid])
 		if a.has(Unit.INTERACT): return
-	var l := _usable_lamp(a); if l: a.flags |= Unit.INTERACT; l.kindle(dt / l.KINDLE, a.uid)
-func _usable_lamp(a: Avatar) -> Node:
-	for l in lamps: if not l.lit and l.visible and Combat.flat3(l.global_position - a.global_position) < 2.0: return l
-	return null
+	var g := usable(a); if g: a.flags |= Unit.INTERACT; g.hold(dt, a.uid)
+## 這位探員現在按住互動會作用到的物件
+func usable(a: Avatar) -> Node:
+	var best: Node = null; var bd := 2.0
+	for g in gadgets: if g.usable(): var d := Combat.flat3(g.global_position - a.global_position); if d < bd: bd = d; best = g
+	return best
 func net_revived(uid: int) -> void: var u: Unit = units.get(uid); if u: Fx.disc(self, u.global_position, 2.0, "shock", Color("a8ffb8"), 0.6); Fx.burst(self, u.center(), Color("a8ffb8"), 26, 4.0, 0.25, 0.7); Sfx.at("revive", u.global_position)
 func net_toast(s: String) -> void: hud.toast(s)
 func hint(s: String) -> void: hud.toast(s)
 func _process(_dt: float) -> void:
 	if Net.is_host(): for o: Avatar in agents(): if o.has(Unit.DOWN) and not agents().any(func(a): return a.has(Unit.INTERACT) and a != o and Combat.flat(o, a.global_position) < 2.2): o.saving = maxf(o.saving - _dt * 0.5, 0.0)
-	using = local != null and local.alive() and (_usable_lamp(local) != null or agents().any(func(o): return o != local and o.has(Unit.DOWN) and Combat.flat(o, local.global_position) < 2.0))
+	using = local != null and local.alive() and (usable(local) != null or agents().any(func(o): return o != local and o.has(Unit.DOWN) and Combat.flat(o, local.global_position) < 2.0))

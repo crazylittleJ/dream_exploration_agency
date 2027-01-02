@@ -17,7 +17,7 @@ var _last := Vector3.ZERO
 func _ready() -> void: preload("res://scripts/world/player_input.gd").setup()
 func _go(p: Vector3) -> void:
 	var a: Avatar = world.local
-	if not _nav_ok and world.has_method("bake_nav") and world.get("town"): _nav_ok = true; if not world._nav.is_valid(): world.bake_nav(world.town.solid)
+	if not _nav_ok and world.has_method("bake_nav") and world.get("level"): _nav_ok = true; if not world._nav.is_valid(): world.bake_nav(world.level.solid)
 	if _think <= 0.0 or _path.is_empty(): _path = world.find_path(a.global_position, p)
 	var n := p
 	for q in _path: if Combat.flat3(q - a.global_position) > 0.6: n = q; break
@@ -48,29 +48,37 @@ func _mission(a: Avatar) -> void:
 	for o: Avatar in world.agents():
 		if o != a and o.has(Unit.DOWN) and Combat.flat(o, a.global_position) < 16.0 and (not world.agents().any(func(q): return q != a and q != o and q.alive() and Combat.flat(q, o.global_position) < Combat.flat(a, o.global_position))): _go(o.global_position); use = Combat.flat(o, a.global_position) < 1.8; if use: move = Vector2.ZERO
 		if use: return
-	var e: Unit = world.nearest_enemy(a.global_position, 15.0); var range_ := 2.2 if a.agent == "vanguard" else 8.0; var lamp: Node = world._usable_lamp(a)
-	var want: Node = _lamp(a)
-	if want and (e == null or Combat.flat(e, a.global_position) > 3.2 or a.hp > a.max_hp * 0.55):
-		if lamp:
-			use = true
-			if e: aim = e.global_position; a.try_cast(0)
-		else: _go(want.global_position + (a.global_position - want.global_position).normalized() * 1.2)
-		if lamp or e == null: return
+	var e: Unit = world.nearest_enemy(a.global_position, 15.0); var range_ := 2.2 if a.agent == "vanguard" else 8.0; var job: Dictionary = world.todo(a) if world.phase not in ["pick", "walk"] else {}
+	var safe: bool = e == null or Combat.flat(e, a.global_position) > 3.2 or a.hp > a.max_hp * 0.55
+	if job.has("hold") and safe:
+		var g: Node3D = job.hold; var near: bool = world.usable(a) == g
+		if near:
+			use = true; if e: aim = e.global_position; a.try_cast(0)
+		else: _go(g.global_position + (a.global_position - g.global_position).normalized() * 1.2)
+		if near or e == null: return
+	if job.has("lane") and absf(a.global_position.x - job.lane[0]) > job.lane[1] * 0.3: move = Vector2(signf(job.lane[0] - a.global_position.x), 0); if e: aim = e.global_position; a.try_cast(0)
+	if job.has("lane") and move.x != 0.0: return
+	if job.has("hit") and (world.phase == "boss" or safe and (e == null or Combat.flat(e, a.global_position) > 5.0)):
+		var u: Unit = job.hit; aim = u.global_position
+		if Combat.flat(u, a.global_position) > range_ * 0.8: _go(u.global_position)
+		else: a.try_cast(0)
+		return
 	if e:
 		aim = e.global_position; var d := Combat.flat(e, a.global_position)
-		if want == null: if d > range_: _go(e.global_position)
-		if want == null and d <= range_: var away := a.global_position - e.global_position; var side := Vector2(away.x, away.z).normalized(); move = side.rotated(1.3 if Net.my_id() % 2 else -1.3) * (0.3 if a.agent == "vanguard" else 1.0); if d < 3.5 and a.agent != "vanguard": move = side
+		if not job.has("hold") or not safe:
+			if d > range_: _go(e.global_position)
+			else:
+				var away := a.global_position - e.global_position; var side := Vector2(away.x, away.z).normalized(); move = side.rotated(1.3 if Net.my_id() % 2 else -1.3) * (0.3 if a.agent == "vanguard" else 1.0)
+				if d < 3.5 and a.agent != "vanguard": move = side
 		if d < range_ + 2.0:
-			for i in range(1, a.skills.size()): if SkillDB.ALL[a.skills[i]].get("heal", 0.0) == 0.0 or a.hp < a.max_hp * 0.7: if a.try_cast(i): break
+			for i in range(1, a.skills.size()):
+				if SkillDB.ALL[a.skills[i]].get("heal", 0.0) == 0.0 or a.hp < a.max_hp * 0.7:
+					if a.try_cast(i): break
 			a.try_cast(0)
 		if d < 1.6 and a.hp < a.max_hp * 0.4: a.try_dash()
 		return
-	match world.phase:
-		"walk": _go(world.SPAWNS[mini(world.stage + 1, 3)] + Vector3(Net.my_id() % 3 - 1, 0, -2.5))
-		"yard": _go(Vector3(Net.my_id() % 3 - 1, 1.2, -87))
-		"photo": _go(world.town.photo + Vector3(0.6, 0, 1.6)); if Combat.flat3(a.global_position - world.town.photo) < 2.4 and _t > 0.5: _t = 0.0; world.use_pressed()
-		"fight", "boss": _go(world.SPAWNS[world.stage] + Vector3(0, 0, -6))
-func _lamp(a: Avatar) -> Node:
-	if world.stage < 0 or world.phase not in ["light", "fight", "boss"]: return null
-	var L: Array = world.groups[world._sid()].filter(func(l): return not l.lit); if L.is_empty(): return null
-	L.sort_custom(func(x, y): return Combat.flat3(x.global_position - a.global_position) < Combat.flat3(y.global_position - a.global_position)); return L[0]
+	if world.phase == "walk": _go(world.stages[mini(world.stage + 1, world.last_stage())].spawn + Vector3(Net.my_id() % 3 - 1, 0, -2.5))
+	elif job.has("press"):
+		_go(job.press); if Combat.flat3(a.global_position - job.press) < 1.4 and _t > 0.5: _t = 0.0; world.use_pressed()
+	elif job.has("go"): _go(job.go)
+	elif world.phase in ["fight", "boss"]: _go(world.stages[world.stage].spawn + Vector3(0, 0, -6))

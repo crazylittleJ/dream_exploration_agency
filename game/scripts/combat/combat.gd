@@ -10,7 +10,7 @@ func next_pid() -> int: _pid += 1; return _pid
 func perform(u: Unit, id: String, dir: Vector3, target: Vector3, pid: int) -> void:
 	var s: Dictionary = SkillDB.ALL[id]; var c := SkillDB.color(id)
 	if s.wind > 0.0: await get_tree().create_timer(s.wind, false, true).timeout
-	if not is_instance_valid(u) or not is_inside_tree() or not (u.alive() or s.cost == 0): return
+	if not is_instance_valid(u) or not is_inside_tree() or not (u.alive() or s.get("cost", 1) == 0): return
 	var from := u.global_position; var host := Net.is_host(); var loud := -4.0 if u is Avatar and u.mine else -11.0
 	match s.shape:
 		"bolt":
@@ -28,6 +28,17 @@ func perform(u: Unit, id: String, dir: Vector3, target: Vector3, pid: int) -> vo
 			if host:
 				if s.get("invuln", 0.0) > 0.0: u.afflict("invuln", 1.0, s.invuln)
 				if s.dmg > 0.0: u.afflict("shield", 1.0, 0.3); for o in targets(u, false): if in_line(from, dir, o, s.range + 0.8, s.width): strike(u, o, s, s.dmg, (dir + dir_to(from + dir * 2.0, o) * 0.5) * s.knock)
+		"lunge":                                             # 敵人的直線突刺
+			Fx.burst(world, from + Vector3(0, 0.3, 0), c, 14, 4.0, 0.24, 0.4); Sfx.at("dash", from, loud + 3.0); Fx.slash(world, from + dir * s.range * 0.5, atan2(dir.x, dir.z), s.range * 0.55, 0.5, c)
+			if host:
+				if u is Enemy: u.lunge(dir, s.range, 0.28)
+				for o in targets(u): if in_line(from, dir, o, s.range + 0.8, s.width): strike(u, o, s, s.dmg, (dir + dir_to(from + dir * 2.0, o) * 0.4) * s.knock)
+		"stamp":                                             # 從天而降的作廢章
+			Fx.disc(world, target, s.radius, "warn", Color("ff5468"), s.delay); var box := Fx.glow_mesh(CylinderMesh.new(), Color("c93a58")); (box.mesh as CylinderMesh).top_radius = s.radius * 0.55; (box.mesh as CylinderMesh).bottom_radius = s.radius * 0.8; (box.mesh as CylinderMesh).height = 1.6; world.add_child(box); box.global_position = target + Vector3(0, 15, 0); world.danger(target, s.radius, s.delay); var tb := box.create_tween(); tb.tween_interval(s.delay * 0.55); tb.tween_property(box, "global_position", target + Vector3(0, 0.8, 0), s.delay * 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tb.tween_interval(0.25); tb.tween_property(box, "scale", Vector3(1, 0.02, 1), 0.2); tb.tween_callback(box.queue_free)
+			await get_tree().create_timer(s.delay, false, true).timeout
+			if not is_inside_tree(): return
+			Fx.disc(world, target, s.radius * 1.15, "shock", c, 0.45); Fx.burst(world, target + Vector3(0, 0.3, 0), c, 22, 6.0, 0.34, 0.5); Sfx.at("stamp", target, -2.0); world.shake(0.4, target)
+			if host and is_instance_valid(u): for o in targets(u): if flat(o, target) <= s.radius + o.radius * 0.5: strike(u, o, s, s.dmg, dir_to(target, o) * s.knock)
 		"beam":
 			var end: Vector3 = world.wall_hit(from + Vector3(0, 1, 0), dir, s.range); var reach := flat3(end - from); Fx.beam(world, from + dir * 0.5 + Vector3(0, 1, 0), end, s.width, c); Sfx.at("holy", from, loud)
 			if host:
@@ -63,7 +74,9 @@ func perform(u: Unit, id: String, dir: Vector3, target: Vector3, pid: int) -> vo
 ## 可能被 u 打到的單位。ally=false 時不含隊友。
 func targets(u: Unit, ally := true) -> Array[Unit]:
 	var r: Array[Unit] = []
-	for o: Unit in world.units.values(): if o != u and o.alive() and not (o is Enemy and o.state == Enemy.RISE) and (o.team != u.team or (ally and o.team == 0 and u.team == 0)): r.append(o)
+	for o: Unit in world.units.values():
+		if o.team == 2 and not (ally and u.team == 0): continue      # 乘客：只會被探員的直接攻擊打到
+		if o != u and o.alive() and not (o is Enemy and o.untouchable()) and (o.team != u.team or (ally and o.team == 0 and u.team == 0)): r.append(o)
 	return r
 static func flat3(v: Vector3) -> float: return Vector2(v.x, v.z).length()
 static func flat(o: Unit, p: Vector3) -> float: return flat3(o.global_position - p)
@@ -83,8 +96,8 @@ func strike(u: Unit, o: Unit, s: Dictionary, base: float, knock := Vector3.ZERO)
 	if ally or d <= 0.0: return d
 	if s.has("burn"): o.afflict("burn", s.burn, s.burn_t, u.uid, s.type)
 	if s.has("slow"): o.afflict("slow", s.slow, s.slow_t)
-	if s.has("root") and not (o is Enemy and o.kind == "keeper"): o.afflict("root", 1.0, s.root)
-	if s.has("stun") and not (o is Enemy and o.kind == "keeper"): o.afflict("stun", 1.0, s.stun)
+	if s.has("root") and not (o is Enemy and o.is_boss()): o.afflict("root", 1.0, s.root)
+	if s.has("stun") and not (o is Enemy and o.is_boss()): o.afflict("stun", 1.0, s.stun)
 	if s.has("leech"): heal(u, u, d * s.leech)
 	return d
 func heal(u: Unit, o: Unit, v: float) -> void:
@@ -107,6 +120,7 @@ class Bolt extends Node3D:
 		if skill in ["shot", "pierce"]: var b := BoxMesh.new(); b.size = Vector3(0.07, 0.07, 0.55) * (1.0 if skill == "shot" else 2.4); m = Fx.glow_mesh(b, col)
 		elif skill == "icicle": var p := PrismMesh.new(); p.size = Vector3(0.24, 0.75, 0.24); m = Fx.glow_mesh(p, col); m.rotation.x = PI / 2
 		elif skill == "lance": var p := PrismMesh.new(); p.size = Vector3(0.45, 1.9, 0.30); m = Fx.glow_mesh(p, col); m.rotation.x = PI / 2
+		elif s.has("prop"): m = Kit.make(s.prop, Vector3.ZERO, 0, s.radius / 0.34, 0.0, false); m.rotation.x = -0.5      # 用場景套件裡的模型當飛行物
 		else: var q := SphereMesh.new(); q.radius = s.radius * 0.9; q.height = q.radius * 2; q.radial_segments = 14; q.rings = 8; m = Fx.glow_mesh(q, col)
 		add_child(m); rotation.y = atan2(dir.x, dir.z); if skill != "shot": var t := Fx.particles(col, 14, 0.5, s.radius * 1.1, 0.35); add_child(t)
 	func _physics_process(dt: float) -> void:
@@ -121,7 +135,7 @@ class Bolt extends Node3D:
 				var d := o.global_position - a; d.y = 0; var k := clampf(d.dot(dir), 0.0, step); if (d - dir * k).length() > s.radius + o.radius: continue
 				if o.team == team and not w.friendly_fire: continue
 				hit[o.uid] = true
-				if o.has(Unit.SHIELD) and o.team != team and o.forward().dot(-dir) > 0.1: Net.tell("blocked", [o.uid]); Net.tell("bolt_end", [pid, global_position, true]); return
+				if o is Avatar and o.has(Unit.SHIELD) and o.team != team and o.forward().dot(-dir) > 0.1: Net.tell("blocked", [o.uid]); Net.tell("bolt_end", [pid, global_position, true]); return
 				combat.strike(src, o, s, s.dmg, dir * s.get("knock", 0.8))
 				if s.has("splash"): _splash(global_position, o)
 				if not s.get("pierce", false): Net.tell("bolt_end", [pid, global_position, true]); return
@@ -166,5 +180,5 @@ class Zone extends Node3D:
 	func _apply(k: float) -> void:
 		var w := combat.world
 		if s.has("heal"): for o: Unit in w.agents(): if o.alive() and inside(o): combat.heal(src, o, s.heal * k)
-		if s.get("dmg", 0.0) > 0.0: for o in combat.targets(src, s.shape == "wall"): if inside(o): combat.strike(src, o, s, s.dmg * k); if s.has("pull") and not (o is Enemy and o.kind == "keeper"): o.push += Combat.dir_to(o.global_position, o) * 0.0 + (global_position - o.global_position).limit_length(1.0) * s.pull * 0.5
+		if s.get("dmg", 0.0) > 0.0: for o in combat.targets(src, s.shape == "wall"): if inside(o): combat.strike(src, o, s, s.dmg * k); if s.has("pull") and not (o is Enemy and o.is_boss()): o.push += Combat.dir_to(o.global_position, o) * 0.0 + (global_position - o.global_position).limit_length(1.0) * s.pull * 0.5
 		if s.get("kindle", false): for l in w.lamps: if Combat.flat3(l.global_position - global_position) < s.radius + 0.5: l.kindle(k / 2.5, src.uid)

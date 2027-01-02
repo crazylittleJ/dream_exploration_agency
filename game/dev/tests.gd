@@ -8,7 +8,7 @@ func ok(c: bool, what: String) -> void:
 func near(a: float, b: float, what: String) -> void: ok(absf(a - b) < 1e-5, "%s：得到 %s，應為 %s" % [what, a, b])
 
 func _ready() -> void:
-	Prefs.persist = false; Game.place = "menu"; _damage(); _data(); _steam(); await _rooms(); print("TESTS passed=%d failed=%d" % [passed, failed]); get_tree().quit(1 if failed else 0)
+	Prefs.persist = false; Game.place = "menu"; _damage(); _data(); _tickets(); await _seen(); _steam(); await _rooms(); print("TESTS passed=%d failed=%d" % [passed, failed]); get_tree().quit(1 if failed else 0)
 
 func _damage() -> void:        # docs/COMBAT_SPEC.md 的測試向量
 	for v in [[100, 0.0, 0, 100.0], [100, 0.2, 0, 80.0], [100, 0.0, 5, 76.9230769231], [100, 0.2, 5, 61.5384615385], [100, 0.2, 50, 20.0], [100, 1.0, 5, 0.0], [0, 0.2, 5, 0.0]]:
@@ -21,11 +21,33 @@ func _data() -> void:          # 資料表互相對得上
 	for a in AgentDB.ALL: ok(ResourceLoader.exists("res://assets/models/%s.glb" % AgentDB.ALL[a].model) and ResourceLoader.exists("res://assets/portraits/%s.png" % a), a + " 缺少模型或頭像")
 	for s in SkillDB.ALL: var d: Dictionary = SkillDB.ALL[s]; ok(d.type in Damage.TYPES and d.has("shape") and d.has("wind"), "技能 %s 欄位不完整" % s); if d.has("cd"): ok(d.has("glyph") and d.has("desc") and d.cost <= 100, "技能 %s 缺少說明" % s)
 	ok(SkillDB.learnable().size() >= 6, "可領悟的技能太少")
-	for e in EnemyDB.ALL: ok(ResourceLoader.exists("res://assets/models/%s.glb" % EnemyDB.ALL[e].model), e + " 缺少模型"); for r in EnemyDB.ALL[e].stats.resist: ok(r in Damage.TYPES, "%s 的抗性 %s 不存在" % [e, r])
-	var says: Array = Case001.BRIEF + Case001.RETURN_WIN + Case001.RETURN_FAIL + Case001.DOWNED + Case001.SOLO_SAVE
-	for st in Case001.STAGES: says += st.enter + st.done + st.get("lit", []) + st.get("photo", []) + st.get("phase2", []) + st.get("phase3", []); for w in st.get("waves", []): for k in w.who: ok(EnemyDB.ALL.has(k), "波次裡的敵人 %s 不存在" % k)
+	for e in EnemyDB.ALL: ok(ResourceLoader.exists("res://assets/models/%s.glb" % EnemyDB.ALL[e].model), e + " 缺少模型"); for r in EnemyDB.ALL[e].stats.get("resist", {}): ok(r in Damage.TYPES, "%s 的抗性 %s 不存在" % [e, r])
+	var says: Array = Cases.RETURN_FAIL + Cases.NEXT + Cases.RETRY + Cases.DOWNED + Cases.SOLO_SAVE
+	for code in Cases.ORDER:
+		var C := Cases.lines(code); says += C.BRIEF + C.RETURN_WIN; ok(ResourceLoader.exists(Cases.ALL[code].mission), "案件 %s 缺少流程程式" % code); ok(C.STAGES.size() == 4, "案件 %s 應有四段" % code)
+		for st in C.STAGES:
+			for k in ["id", "name", "spawn", "enter_z", "music", "enter", "done", "waves" if st != C.STAGES[-1] else "id"]: ok(st.has(k), "案件 %s 的 %s 缺少 %s" % [code, st.get("id", "?"), k])
+			ok(ResourceLoader.exists("res://assets/audio/bgm_%s.ogg" % st.music), "缺少音樂 %s" % st.music); for k in st: if st[k] is Array and not st[k].is_empty() and st[k][0] is Array and st[k][0].size() == 2 and st[k][0][0] is String: says += st[k]
+			for w in st.get("waves", []): for k in w.who: ok(EnemyDB.ALL.has(k), "案件 %s 的敵人 %s 不存在" % [code, k])
+	Net.case_id = "001"; ok(Game._next_case({"win": true, "case": "001"}) == "002" and Game._next_case({"win": false, "case": "001"}) == "001" and Game._next_case({}) == "001" and Game._next_case({"win": true, "case": Cases.ORDER[-1]}) == "001", "結案後任務板換案的規則不對"); Net.case_id = ""
 	for l in says: ok(ResourceLoader.exists("res://assets/portraits/kiyone_%s.png" % l[0]), "沒有表情 %s" % l[0])
 
+func _tickets() -> void:       # 案件 002：不管怎麼抽，線索都要能分辨出冒充者
+	var M := preload("res://scripts/world/case_002_mission.gd"); var bad := 0; var seen := {}
+	for st in Case002.STAGES.slice(0, 2):
+		ok(st.fakes < st.passengers and st.fakes > 0, "%s 的冒充者人數不合理" % st.id)
+		for i in 400:
+			var d: Dictionary = M.deal(st.passengers, st.fakes, st.clues); if d.clues.size() != st.clues or d.fakes.size() != st.fakes: bad += 1
+			for k in d.clues: seen[k] = true
+			for j in d.looks.size(): if M.matches(d.looks[j], d.clues) != (j in d.fakes): bad += 1
+	ok(bad == 0, "線索和乘客外觀對不上：%d 次" % bad); ok(seen.size() == Case002.CLUES.size(), "有線索從來沒被抽到")
+	for i in 50: var n: String = ["P1", "守夜", "夢", "Alexandra"][i % 4]; var w: String = M._misspell(n); ok(w != n and w.length() == n.length() and "？" in w, "名牌沒有寫錯：" + w)
+func _seen() -> void:          # 沒有經過出場動畫的敵人（中途加入、偽裝的皮箱）也要看得到
+	var w: Node3D = load("res://scripts/world/world.gd").new(); w.set_process(false); w.set_physics_process(false)
+	for k in EnemyDB.ALL:
+		var e: Enemy = load(EnemyDB.ALL[k].get("script", "res://scripts/actors/enemy.gd")).new(); e.world = w; e.setup(k); add_child(e); e.set_physics_process(false); e.set_state(Enemy.IDLE); e.net_pos = Vector3.ZERO; await get_tree().process_frame; await get_tree().process_frame
+		ok(is_equal_approx(e.mats[0].get_shader_parameter("fade"), 1.0) and e.visible, "中途加入的人看不到 " + k); e.free()
+	w.free()
 func _steam() -> void:
 	var real := Online.service; ok(real is SteamService, "電腦版使用 Steam"); ok(real.ready_ok or real.reason != "", "不能用時要說明原因"); var dir := OS.get_cache_dir().path_join("dea_fake_steam_%d" % randi()); var S: SteamService = load("res://dev/fake_steam_service.gd").new(); var k: Object = S.steam; k.setup(dir, 1001, "甲")
 	var other: Object = load("res://dev/fake_steam.gd").new(); other.setup(dir, 1002, "乙"); var reasons: Array = []; var got: Array = []; var cb := func(r): reasons.append(r)

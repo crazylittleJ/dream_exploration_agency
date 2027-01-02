@@ -7,6 +7,7 @@
 | [WORLD.md](WORLD.md) | 世界觀：DreamLink、三層夢境、夢境犯罪、事務所、遊戲機制的解釋 |
 | [CHARACTERS.md](CHARACTERS.md) | 小潔、黑貓、四位 DreamLinker |
 | [CASE_001.md](CASE_001.md) | 第一個案件「不再亮起的街燈」 |
+| [CASE_002.md](CASE_002.md) | 第二個案件「沒有終點的末班車」 |
 | [OPENING.md](OPENING.md) | 開場動畫的分鏡與字幕 |
 
 ## 標記

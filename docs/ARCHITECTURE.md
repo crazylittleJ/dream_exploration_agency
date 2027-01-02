@@ -9,7 +9,11 @@ Godot 4.8、GDScript、Compatibility 繪圖模式。全 3D，固定 45 度視角
 - **快照**：每秒 20 次，用緊湊的二進位格式傳送位置、血量與狀態。實測四人全程，房主對每位隊友約 3～5 KB/s。
 - **事件**：出招、命中、台詞等用可靠訊息傳送。所有場景訊息都經過 `Net.tell()`（房主 → 所有人）與 `Net.ask()`（玩家 → 房主），並帶有場景編號，舊場景的訊息會被丟棄。
 - **不依賴傳輸層的順序保證**：Steam 的不可靠訊息可能亂序，所以快照與玩家狀態都帶有序號，過期的直接丟棄。
-- 可以中途加入。房主會補傳目前段落、已開的門，並讓新隊友補選技能。
+- 可以中途加入。房主會補傳目前段落、已開的門與案件自己的狀態，並讓新隊友補選技能。
+
+## 案件
+
+所有案件登錄在 `game/data/cases.gd`。`mission.gd` 負責共用流程（段落、波次、三選一、倒地重來、Boss 演出），每個案件繼承它，只寫自己獨有的玩法。街燈、乘客這類可互動物件放進 `gadgets`，狀態就會自動跟著快照同步。步驟見 [ADDING_A_CASE](ADDING_A_CASE.md)。
 
 ## 資料夾
 
@@ -20,7 +24,7 @@ Godot 4.8、GDScript、Compatibility 繪圖模式。全 3D，固定 45 度視角
 | `game/scripts/online/` | 線上服務的共同介面、Steam 的實作、邀請通知 |
 | `game/scripts/combat/` | 傷害公式、技能執行、特效 |
 | `game/scripts/actors/` | 探員、敵人與 Boss |
-| `game/scripts/world/` | 事務所、任務流程、小鎮、街燈、鏡頭、輸入 |
+| `game/scripts/world/` | 事務所、任務共用流程、各案件的流程與場景、鏡頭、輸入 |
 | `game/scripts/ui/` | 開場、選單、遊戲內介面 |
 | `game/dev/` | 單元測試、自動玩家、觀察器、截圖工具 |
 | `tools/art/` | 產生所有模型的 Blender Python 程式，`chibi/` 取自 moon-tide |
@@ -54,7 +58,7 @@ pip install bpy==5.3.1 numpy scipy scikit-image matplotlib pillow fonttools
 ```
 
 ```bash
-cd tools/art && python kiyone.py ../../game/assets/models && python agents.py ../../game/assets/models && python enemies.py ../../game/assets/models && python town.py ../../game/assets/models
+cd tools/art && python kiyone.py ../../game/assets/models && python agents.py ../../game/assets/models && python enemies.py ../../game/assets/models && python town.py ../../game/assets/models && python case002.py ../../game/assets/models
 ```
 
 ```bash

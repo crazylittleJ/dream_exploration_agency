@@ -14,13 +14,14 @@ signal dropped(reason: String)
 enum Mode { NONE, SOLO, ENET, ONLINE }
 const PORT := 24680
 const MAX_PLAYERS := 4
-const VERSION := "0.2.0"
+const VERSION := "0.3.0"
 const JOIN_WAIT := 25.0       ## 加入時最多等幾秒
 
 var mode := Mode.NONE
 var roster := {}          ## peer id → { name, agent, ready, skills, loaded, stats }
 var epoch := 0            ## 每換一次場景加一；舊場景的訊息會被丟掉
 var world: Node = null
+var case_id := ""           ## 任務板上選的案件（房主決定，空的代表還沒進事務所）
 var bytes_out := 0
 var _joining := 0.0
 var _seq := 0                 ## 快照序號：不是每種傳輸都保證順序，過期的要丟掉
@@ -111,6 +112,10 @@ func _set_card(key: String, v: Variant) -> void:
 	elif key == "ready" and v is bool: roster[id].ready = v
 	else: return
 	_sync_roster()
+
+func set_case(c: String) -> void: if is_host() and Cases.ALL.has(c): _case.rpc(c)
+@rpc("authority", "call_local", "reliable")
+func _case(c: String) -> void: case_id = c; roster_changed.emit()
 
 # ------------------------------------------------------------------ 世界訊息
 func tell(m: String, args: Array = []) -> void: _to_world.rpc(epoch, m, args)

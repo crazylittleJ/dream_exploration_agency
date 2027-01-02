@@ -25,6 +25,7 @@ var _shown := 0.0
 var _hold := 0.0
 var _boss: VBoxContainer
 var _boss_bar: Control
+var _boss_name: Label
 var _toasts: VBoxContainer
 var _veil: ColorRect
 var _hurt: TextureRect
@@ -50,7 +51,7 @@ func _ready() -> void:
 	_prompt = PanelContainer.new(); _prompt.add_theme_stylebox_override("panel", UI.box(Color(0.07, 0.06, 0.17, 0.86), 20, UI.GOLD, 2, 10)); _prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); _prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH; _prompt.offset_top = -176; _prompt.offset_bottom = -134; add_child(_prompt); _prompt_l = UI.label("", 19, UI.PAPER, UI.bold(), false); _prompt.add_child(_prompt_l); _prompt.visible = false
 	# 小潔通訊
 	_comm = PanelContainer.new(); _comm.add_theme_stylebox_override("panel", UI.box(Color(0.08, 0.07, 0.19, 0.92), 14, Color(1, 0.83, 0.54, 0.5), 2, 10)); _comm.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT); _comm.grow_vertical = Control.GROW_DIRECTION_BEGIN; _comm.offset_left = 24; _comm.offset_bottom = -124; _comm.custom_minimum_size = Vector2(520, 0); add_child(_comm); var cr := UI.row(14); _comm.add_child(cr); _comm_p = UI.picture("res://assets/portraits/kiyone_normal.png", Vector2(104, 104)); cr.add_child(_comm_p); var cc := UI.column(4); cr.add_child(cc); cc.add_child(UI.label("小潔", 15, UI.GOLD, UI.bold(), false)); _comm_l = UI.label("", 19, UI.PAPER, null, false); _comm_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _comm_l.custom_minimum_size = Vector2(372, 62); cc.add_child(_comm_l); _comm.visible = false
-	_boss = UI.column(4); _boss.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); _boss.grow_horizontal = Control.GROW_DIRECTION_BOTH; _boss.offset_top = 22; add_child(_boss); var bl := UI.label("守燈人", 22, Color("d8c8ff"), UI.serif()); bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _boss.add_child(bl); _boss_bar = Bar.new(Color("a06cff"), Vector2(520, 18)); _boss.add_child(_boss_bar); _boss.visible = false
+	_boss = UI.column(4); _boss.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); _boss.grow_horizontal = Control.GROW_DIRECTION_BOTH; _boss.offset_top = 22; add_child(_boss); _boss_name = UI.label("", 22, Color("d8c8ff"), UI.serif()); _boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _boss.add_child(_boss_name); _boss_bar = Bar.new(Color("a06cff"), Vector2(520, 18)); _boss.add_child(_boss_bar); _boss.visible = false
 	_toasts = UI.column(6); _toasts.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); _toasts.grow_horizontal = Control.GROW_DIRECTION_BOTH; _toasts.offset_top = 96; add_child(_toasts)
 	_down = UI.label("", 26, Color("ffb0b0"), UI.serif()); _down.set_anchors_and_offsets_preset(Control.PRESET_CENTER); _down.grow_horizontal = Control.GROW_DIRECTION_BOTH; _down.offset_top = 110; _down.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; add_child(_down)
 	_veil = ColorRect.new(); UI.full(_veil); _veil.color = Color(0.04, 0.03, 0.10, 1); _veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_veil); create_tween().tween_property(_veil, "color:a", 0.0, 0.7)
@@ -69,10 +70,10 @@ func _process(dt: float) -> void:
 			c.queue_redraw()
 		_down.text = ("同步率過低　%d\n等待隊友救援" % ceili(a.bleed * Avatar.BLEED) if Net.count() > 1 else "同步率過低") if a.has(Unit.DOWN) else ("正在重新連結　%d" % ceili(a.bleed * 8.0) if a.has(Unit.AWAY) else ""); if a.has(Unit.DOWN) and a.saving > 0.01: _down.text = "隊友正在重新同步　%d%%" % int(a.saving * 100)
 		_hurt.modulate.a = lerpf(_hurt.modulate.a, clampf(0.45 - a.hp / a.max_hp, 0.0, 0.45) * 1.4 if a.alive() else 0.5, 1.0 - exp(-4.0 * dt))
-	_sync_team(); var p: String = world.prompt() if not blocking() and _offer == null else ""; _prompt.visible = p != ""; if p != "": _prompt_l.text = "%s　%s" % ["B" if world.input.get("pad") else "F", p]
+	_sync_team(); var p: String = world.prompt() if not blocking() and _offer == null else ""; _prompt.visible = p != ""; if p != "": _prompt_l.text = "%s　%s" % ["B" if world.input.get("pad") else "F", p]; var shift := maxf(560.0 - (size.x - _prompt.size.x) / 2.0, 0.0) if talking() else 0.0; _prompt.offset_left = shift; _prompt.offset_right = shift      # 讓開小潔的對話框
 	_meter.put(world.meter()); _tick_comm(dt); _marks.queue_redraw(); var b: Unit = null
-	for e in world.enemies(): if e.kind == "keeper": b = e
-	_boss.visible = b != null and b.hp > 0.0; if b: _boss_bar.put(b.hp / b.max_hp); _boss_bar.queue_redraw()
+	for e in world.enemies(): if e.is_boss(): b = e
+	_boss.visible = b != null and b.hp > 0.0; if b: _boss_name.text = b.info.name;  _boss_bar.put(b.hp / b.max_hp); _boss_bar.queue_redraw()
 func _sync_skills(a: Avatar) -> void:
 	var pad: bool = world.input.get("pad") == true; var sig: Array = a.skills + [pad, world.peaceful]
 	if sig == _ids: return
@@ -154,8 +155,8 @@ func show_agents() -> void:
 		c.add_child(k); var d := UI.label(a.desc, 15, UI.PAPER, null, false); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size.x = 196; c.add_child(d); b.add_child(c); b.pressed.connect(func(): Net.set_agent(id); Sfx.play("learn", -8.0); close()); r.add_child(b); if on: b.grab_focus.call_deferred()
 	var x := UI.button("關閉", close, 18, 160); x.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(x)
 func show_result(r: Dictionary) -> void:
-	var v := _window("result", "結案報告", 720); var t := UI.label("案件 001　%s　　用時 %d 分 %02d 秒" % [Case001.TITLE, int(r.time) / 60, int(r.time) % 60], 18, UI.PAPER, null, false); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t); var g := GridContainer.new(); g.columns = 7; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 10); g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(g); for h in ["探員", "擊退", "傷害", "治療", "救援", "點燈", "誤傷"]: g.add_child(UI.label(h, 15, UI.GOLD, UI.bold(), false))
-	for c in r.stats: var s: Dictionary = c.stats; g.add_child(UI.label(c.name, 19, AgentDB.ALL[c.agent].color.lightened(0.4), UI.bold(), false)); for k in ["kills", "damage", "heal", "revives", "lamps", "oops"]: g.add_child(UI.label(str(int(s.get(k, 0))), 19, UI.PAPER, null, false))
+	var v := _window("result", "結案報告", 720); var t := UI.label("%s　　用時 %d 分 %02d 秒" % [Cases.name_of(r.case), int(r.time) / 60, int(r.time) % 60], 18, UI.PAPER, null, false); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t); var g := GridContainer.new(); g.columns = 7; g.add_theme_constant_override("h_separation", 26); g.add_theme_constant_override("v_separation", 10); g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(g); for h in ["探員", "擊退", "傷害", "治療", "救援", Cases.ALL[r.case].stat[1], "誤傷"]: g.add_child(UI.label(h, 15, UI.GOLD, UI.bold(), false))
+	for c in r.stats: var s: Dictionary = c.stats; g.add_child(UI.label(c.name, 19, AgentDB.ALL[c.agent].color.lightened(0.4), UI.bold(), false)); for k in ["kills", "damage", "heal", "revives", Cases.ALL[r.case].stat[0], "oops"]: g.add_child(UI.label(str(int(s.get(k, 0))), 19, UI.PAPER, null, false))
 	var x := UI.button("回到事務所", close, 20, 220, true); x.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(x); x.grab_focus.call_deferred()
 func show_fail() -> void:
 	var v := _window("fail", "同步中斷"); var t := UI.label("所有探員都失去了同步。" if Net.count() > 1 else "您的意識已經安全退出夢境。", 19, UI.PAPER, null, false); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
@@ -169,6 +170,7 @@ func show_pause() -> void:
 	v.add_child(UI.label("移動 WASD　閃避 空白鍵　互動 F\n攻擊 左鍵　技能 右鍵、Q、E、R、C", 15, UI.DIM, null, false)); var L := [UI.button("繼續", close, 20, 300, true)]
 	if Net.mode == Net.Mode.ONLINE and Online.service.room != 0: L.append(UI.button("邀請 %s 好友" % Online.service.label, show_invite, 20, 300))
 	if Net.mode == Net.Mode.ENET and Net.is_host(): v.add_child(UI.label("你的 IP：%s　連接埠 %d" % [local_ip(), Net.PORT], 15, UI.GOLD, null, false))
+	if Game.place == "mission": L.append(UI.button("卡住了，回到安全的位置", func(): close(); world.unstick(), 20, 300))
 	if Game.place == "mission" and Net.is_host(): L.append(UI.button("放棄任務，返回事務所", func(): Net.ask("abandon"), 20, 300))
 	L.append(UI.button("離開，回到標題", Game.to_menu, 20, 300)); for b in L: b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 	L[0].grab_focus.call_deferred()
@@ -191,3 +193,13 @@ func show_invite() -> void:
 		var b := UI.button("邀請", func(): pass, 16, 92); b.pressed.connect(func(): b.text = "已送出" if S.invite(f.id) else "失敗"; b.disabled = true); r.add_child(b); if f.room != 0 and f.room == S.room: b.text = "已在房內"; b.disabled = true
 	var x := UI.row(10); x.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(x); if S.has_overlay(): x.add_child(UI.button("開啟 %s 視窗" % S.label, S.open_overlay, 17, 190))
 	x.add_child(UI.button("完成", close, 17, 130, true))
+
+## 任務板：房主選案件，其他人可以看
+func show_cases() -> void:
+	var v := _window("cases", "任務板", 640)
+	for code in Cases.ORDER:
+		var c: Dictionary = Cases.ALL[code]; var on: bool = Net.case_id == code; var b := Button.new(); b.custom_minimum_size = Vector2(590, 96); b.disabled = not Net.is_host(); for k in ["normal", "disabled"]: b.add_theme_stylebox_override(k, UI.box(Color("2d2952") if on else Color("221f44"), 12, UI.GOLD if on else Color(1, 1, 1, 0.16), 3 if on else 1, 10))
+		b.add_theme_stylebox_override("hover", UI.box(Color("3a3568"), 12, UI.GOLD, 3, 10)); b.add_theme_stylebox_override("pressed", UI.box(Color("3a3568"), 12, UI.GOLD, 3, 10)); b.add_theme_stylebox_override("focus", UI.box(Color(0, 0, 0, 0), 12, UI.GOLD, 2, 10)); var r := UI.column(2); UI.full(r); r.offset_left = 20; r.offset_right = -20; r.offset_top = 12; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(r)
+		r.add_child(UI.label(Cases.name_of(code) + ("　　已結案" if code in Prefs.cleared else ""), 22, UI.PAPER, UI.serif(), false)); r.add_child(UI.label("%s　%s" % [c.crime, c.blurb], 15, UI.DIM, null, false)); b.pressed.connect(func(): Net.set_case(code); Sfx.play("learn", -8.0); close()); v.add_child(b); if on and Net.is_host(): b.grab_focus.call_deferred()
+	if not Net.is_host(): var t := UI.label("由房主決定要出發的案件。", 15, UI.DIM, null, false); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	var x := UI.button("關閉", close, 18, 160); x.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(x)

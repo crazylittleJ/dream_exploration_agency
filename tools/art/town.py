@@ -125,5 +125,7 @@ TOWN = {'house_a': lambda: house(5.2, 4.2, 4.6, 'Wall', 'Roof', (1, 1)), 'house_
         'lamp': lamp, 'lamp_on': lambda: lamp_glass('Glow'), 'lamp_off': lambda: lamp_glass('WinOff'), 'sakura': lambda: tree('Sakura', 'SakuraD', 1), 'tree': lambda: tree('Leaf', 'Green', 4), 'tower': tower, 'station': station, 'train': train,
         **{k: (lambda f: lambda: simple(f))(f) for k, f in dict(vending=vending, mailbox=mailbox, bench=bench, pole=pole, crates=crates, pots=pots, lantern=lantern, toro=toro, fence=fence, wall=wall_, rail=rail, gate=gate, gate_door=gate_door, torii=torii, bush=bush, rock=rock, speaker=speaker, frame=frame, kiosk=kiosk).items()}}
 AGENCY = {k: (lambda f: lambda: simple(f))(f) for k, f in dict(desk=desk, crt=crt, shelf=shelf, sofa=sofa, pod=pod, floorlamp=floorlamp, globe=globe, board=board, wardrobe=wardrobe, plant=plant, cushion=cushion, lantern=lantern, crates=crates).items()}
-for name, K in (('Town', TOWN), ('Agency', AGENCY)): begin(grid=1.); colours(); items = {k: f() for k, f in K.items()}; [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; save_kit(name, items, out)
-sys.stdout.flush(); os._exit(0)
+def build_kit(name, K, extra=None):
+    begin(grid=1.); colours(); extra and extra(); items = {k: f() for k, f in K.items()}; [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; save_kit(name, items, out)
+if __name__ == '__main__':
+    build_kit('Town', TOWN); build_kit('Agency', AGENCY); sys.stdout.flush(); os._exit(0)

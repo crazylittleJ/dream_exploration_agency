@@ -15,7 +15,7 @@ static func material(pack: String, sway := 0.0, cutout := true) -> ShaderMateria
 
 static func mesh(path: String) -> Mesh:
 	if _mesh.is_empty():
-		for pack in ["Town", "Agency"]:
+		for pack in ["Town", "Agency", "Train"]:
 			var root: Node = (load("res://assets/models/%s.glb" % pack) as PackedScene).instantiate()
 			for n in root.find_children("*", "MeshInstance3D", true, false): _mesh["%s/%s" % [pack, n.name]] = (n as MeshInstance3D).mesh
 			root.free()

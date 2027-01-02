@@ -1,7 +1,7 @@
-"""用程式合成所有音效與音樂（不使用任何外部素材）。  python make_audio.py OUT_DIR    需要 numpy、scipy、ffmpeg"""
+"""用程式合成所有音效與音樂（不使用任何外部素材）。  python make_audio.py OUT_DIR [名稱…]    （有寫名稱就只輸出那幾個）需要 numpy、scipy、ffmpeg"""
 import sys, os, wave, subprocess, numpy as np
 from scipy.signal import butter, sosfilt
-SR = 44100; out = sys.argv[1]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(7)
+SR = 44100; out = sys.argv[1]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(7); only = sys.argv[2:]
 t_ = lambda d: np.arange(int(SR * d)) / SR
 def env(n, a=.005, r=.1, p=2.): t = np.arange(n) / SR; d = n / SR; return np.minimum(t / max(a, 1e-4), 1) * np.clip((d - t) / max(d - a, 1e-4), 0, 1) ** p
 def sweep(f0, f1, d, k=1., shape='sin'):
@@ -11,7 +11,9 @@ def filt(x, lo=None, hi=None): sos = butter(2, [lo, hi], 'band', fs=SR, output='
 def bell(f, d, parts=((1, 1), (2.01, .5), (2.76, .35), (4.1, .2), (5.4, .12))): t = t_(d); return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t * (2.2 + m * 1.3) / d * 1.6) for m, a in parts)
 def mix(*xs): n = max(len(x) for x in xs); o = np.zeros(n); [o.__setitem__(slice(0, len(x)), o[:len(x)] + x) for x in xs]; return o
 def late(x, s): return np.r_[np.zeros(int(SR * s)), x]
-def save(n, x, g=.8): x = x / max(np.abs(x).max(), 1e-6) * g; x[-200:] *= np.linspace(1, 0, 200); w = wave.open(f'{out}/{n}.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32000).astype('<i2').tobytes()); w.close()
+def save(n, x, g=.8):
+    if only and n not in only: return
+    x = x / max(np.abs(x).max(), 1e-6) * g; x[-200:] *= np.linspace(1, 0, 200); w = wave.open(f'{out}/{n}.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32000).astype('<i2').tobytes()); w.close()
 E_ = lambda x, a=.004, p=2.: x * env(len(x), a, p=p)
 save('slash', E_(filt(noise(.20), 900, 6500), .02, 1.6) + .2 * E_(sweep(900, 260, .20)), .7); save('shot', mix(E_(sweep(1300, 260, .09, .6, 'tri'), .001, 2.5), .5 * E_(filt(noise(.05), 2000), .001)), .55)
 save('fire', mix(E_(filt(noise(.42), 120, 1600), .03, 1.6), .6 * E_(sweep(240, 90, .35))), .8); save('ice', mix(*[late(bell(f, .35), i * .018) * .5 for i, f in enumerate((1560, 2090, 2640))], .4 * E_(filt(noise(.10), 3000), .002)), .6); save('dark', mix(E_(sweep(190, 62, .5, .7, 'tri')), .5 * E_(filt(noise(.5), 80, 700), .05), .3 * E_(sweep(420, 150, .4))), .8)
@@ -37,6 +39,7 @@ class Song:
         for i in range(1, k): y += np.roll(s.x[:, ::-1] if i % 2 else s.x, int(d * s.b * SR * i), 0) * g ** i
         s.x = y
     def save(s, n, g=.75):
+        if only and f'bgm_{n}' not in only: return
         x = np.tanh(s.x / np.abs(s.x).max() * 1.3); x = x / np.abs(x).max() * g; p = f'{out}/_{n}.wav'; w = wave.open(p, 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x * 32000).astype('<i2').tobytes()); w.close(); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-c:a', 'libvorbis', '-q:a', '4', f'{out}/bgm_{n}.ogg'], check=True); os.remove(p)
 # 事務所：溫暖、緩慢的三拍
 s = Song(16, 84, 3); P = [('F2', 'A3 C4 E4'), ('E2', 'G3 B3 D4'), ('D2', 'F3 A3 C4'), ('C2', 'E3 G3 B3'), ('A#1', 'D3 F3 A3'), ('A1', 'C3 E3 G3'), ('G2', 'A#3 D4 F4'), ('C2', 'A#3 E4 G4')] * 2; M = 'A4 . C5 E5 . D5 C5 . A4 G4 . . F4 A4 C5 A4 . G4 E4 . G4 C5 . . A4 . C5 F5 . E5 D5 . A#4 E5 . .  A4 C5 E5 G5 . E5 F5 . C5 B4 . G4 A#4 D5 F5 E5 . C5 D5 . . C5 . .'.split()
@@ -64,4 +67,28 @@ for i in range(16):
 for r in range(2):
     for i, n in enumerate(L): n != '.' and s.add(filt(np.sign(np.sin(2 * np.pi * hz(n) * (1 + r) * t_(.34))) * .4, hi=2600) * env(int(SR * .34), .004, p=1.4), r * 32 + i, .30, .15)
 s.echo(.75, .25, 3); s.save('boss', .66)
+# ------------------------------------------------ 案件 002（放在最後，前面的聲音才不會因為亂數順序而改變）
+def whistle(fs, d): t = t_(d); v = 1 + .006 * np.sin(2 * np.pi * 5.2 * t); return sum(np.sin(2 * np.pi * f * np.cumsum(v) / SR * (1 - .05 * np.exp(-t * 9))) + .35 * np.sin(4 * np.pi * f * np.cumsum(v) / SR) for f in fs) * np.minimum(t / .07, 1) * np.minimum((d - t) / .35, 1) + .25 * filt(noise(d), 1500, 6000) * np.minimum(t / .05, 1) * np.minimum((d - t) / .35, 1)
+save('whistle', mix(whistle((392, 466, 587), .45), late(whistle((392, 466, 587), 1.1), .55)), .6); save('punch', mix(E_(filt(noise(.03), 2500), .001), late(E_(filt(noise(.04), 1500, 7000), .001), .07), late(bell(1318, .6) * .5, .10), late(bell(1760, .7) * .45, .17)), .65)
+save('glass', mix(E_(filt(noise(.12), 2500), .001), *[late(bell(f, .5, ((1, 1), (2.76, .6), (5.4, .4))) * .4, i * .028) for i, f in enumerate((2637, 3520, 2093, 3136, 2349, 4186))]), .65); save('stamp', mix(E_(sweep(170, 38, .4, .5)), .9 * E_(filt(noise(.18), 200, 2200), .001), .35 * late(bell(196, .4), .01)), .9)
+# 末班車：車輪的節奏（噠噠—噠噠）、弱音的鋼琴與手風琴感的長音，六八拍
+s = Song(16, 58, 6); s.b /= 2; s.n = int(SR * s.b * 6 * 16); s.x = np.zeros((s.n, 2)); R = ['A2', 'A2', 'F2', 'F2', 'D2', 'D2', 'E2', 'E2', 'A2', 'G2', 'F2', 'C2', 'D2', 'E2', 'A2', 'E2']; C = ['A3 C4 E4', 'A3 C4 G4', 'A3 C4 F4', 'A3 C4 E4', 'A3 D4 F4', 'A3 D4 E4', 'G#3 B3 E4', 'G#3 D4 E4', 'A3 C4 E4', 'B3 D4 G4', 'A3 C4 F4', 'G3 C4 E4', 'A3 D4 F4', 'G#3 B3 D4', 'A3 C4 E4', 'G#3 B3 E4']
+M = ['E5 . . C5 . A4', '. . B4 C5 . .', 'A5 . . F5 . C5', '. . . D5 C5 .', 'F5 . . D5 . A4', '. . E5 F5 . .', 'E5 . . B4 . .', '. . . . . .', 'C6 . . A5 . E5', 'B5 . . G5 . D5', 'A5 . G5 F5 . C5', 'E5 . . G5 . .', 'F5 . E5 D5 . F5', 'E5 . D5 B4 . G#4', 'A4 . . . . .', '. . . . . .']
+for i in range(16):
+    o = i * 6; [s.add(pad(hz(n), s.b * 6.8), o, .05, (-.5, 0, .5)[k]) for k, n in enumerate(C[i].split())]; s.add(pluck(hz(R[i]), 2.4, .8), o, .50); s.add(pluck(hz(R[i]) * 1.5, 1.2, .5), o + 3, .28)
+    for k, n in enumerate((0, 1, 2, 1, 2, 1)): s.add(pluck(hz(C[i].split()[n]), .8, .4), o + k, .11, .35 * (-1) ** k)
+    for k in (0, .5, 3, 3.5): s.add(filt(noise(.07), 250, 1900) * env(int(SR * .07), .001), o + k, .30 if k % 3 == 0 else .20, -.15); s.add(sweep(120, 60, .09) * env(int(SR * .09), .001), o + k, .22)
+    for k in range(6): s.add(filt(noise(.04), 6500) * env(int(SR * .04), .001), o + k, .05, .3)
+    for k, n in enumerate(M[i].split()): n != '.' and s.add(bell(hz(n), 1.5) * .45 + .0 * 1, o + k, .24, .12)
+s.echo(1.5, .30); s.save('train', .62)
+# 拾面者：歪掉的華爾滋，音樂盒與銅管
+s = Song(24, 168, 3); R = ['D2', 'A1', 'D2', 'A1', 'G1', 'D2', 'A1', 'A1', 'A#1', 'F2', 'E2', 'A1'] * 2; C = ['F3 A3 D4', 'E3 G3 C#4', 'F3 A3 D4', 'G3 A#3 C#4', 'G3 A#3 D4', 'F3 A3 D4', 'E3 G3 A#3', 'E3 G3 C#4', 'F3 A#3 D4', 'F3 A3 C4', 'E3 G#3 D4', 'E3 G3 C#4'] * 2; M = ['D5 . F5', 'E5 . C#5', 'D5 . A5', 'G#5 A5 .', 'A#5 . G5', 'A5 . F5', 'E5 F5 G5', 'E5 . .', 'D5 . A#5', 'A5 . F5', 'G#5 . D5', 'C#5 . .']
+for i in range(24):
+    o = i * 3; f = hz(R[i]); [s.add(filt(np.sign(np.sin(2 * np.pi * f * m * t_(s.b * .8))) * .5, hi=800) * env(int(SR * s.b * .8), .004, p=1.2), o, g) for m, g in ((1, .55), (2, .20))]; s.add(sweep(125, 40, .28, .5) * env(int(SR * .28), .001), o, .80)
+    for k in (1, 2): s.add(filt(noise(.10), 1200, 7000) * env(int(SR * .10), .001), o + k, .30, .15 * (-1) ** k); [s.add(filt(np.sign(np.sin(2 * np.pi * hz(n) * t_(.16))) * .4, hi=2200) * env(int(SR * .16), .004, p=1.3), o + k, .12, (-.4, 0, .4)[j]) for j, n in enumerate(C[i].split())]
+    for k in range(6): s.add(filt(noise(.04), 7000) * env(int(SR * .04), .001), o + k * .5, .10, -.3)
+    [s.add(pad(hz(n), s.b * 3.4), o, .05, (-.5, 0, .5)[k]) for k, n in enumerate(C[i].split())]; i % 6 == 0 and s.add(bell(hz('D3'), 2.6) * .6, o, .30)
+    for k, n in enumerate(M[i % 12].split()):
+        if n != '.': s.add(bell(hz(n) * 1.004 ** ((-1) ** i), 1.) * .5, o + k, .30, -.1); i >= 12 and s.add(filt(np.sign(np.sin(2 * np.pi * hz(n) / 2 * t_(.30))) * .4, hi=1900) * env(int(SR * .30), .01, p=1.2), o + k, .26, .2)
+s.echo(1., .25, 3); s.save('collector', .66)
 print('ok', len(os.listdir(out)))

@@ -84,6 +84,8 @@ def act_small(r, kind):
         k = add_pose(S, {'hips@': (0, 0, -.42), 'chest': (34, 0, 0), 'head': (16, 0, 0), 'upper_arm.R': (-46, 0, 18), 'weapon': (10, 0, 0), 'upper_arm.L': (-20, 0, -10)}); action(r, 'Kneel', 40, lambda t: keyed(t, (0, S), (.6, k), (1, k))); g = add_pose(S, {'upper_arm.L': (-76, 30, -10), 'upper_arm.R': (-50, -14, 0), 'weapon': (0, 0, 60), 'chest': (4, 0, 0)}); action(r, 'Guard', 48, lambda t: add_pose(g, sway(W * t)))
     r.animation_data.action = bpy.data.actions['Idle']
 ALL = {'Dweller': (dweller, 'dweller', .55), 'Snuffer': (snuffer, 'snuffer', .5), 'Echo': (echo, 'echo', .55), 'Keeper': (keeper, 'keeper', .6)}
-for who in sys.argv[2:] or ALL:
-    f, k, g = ALL[who]; begin(grid=g, quads=.3); shades(); m = f(); [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; r = m.armature(); act_small(r, k); m.save(out, r)
-sys.stdout.flush(); os._exit(0)
+def main(ALL, names):
+    for who in names or ALL:
+        f, k, g = ALL[who]; begin(grid=g, quads=.3); shades(); m = f(); [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; r = m.armature(); act_small(r, k); m.save(out, r)
+    sys.stdout.flush(); os._exit(0)
+if __name__ == '__main__': main(ALL, sys.argv[2:])
