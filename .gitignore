@@ -11,3 +11,7 @@ Thumbs.db
 # Local builds
 /build/
 /exports/
+
+# GodotSteam 外掛內含 Valve 的程式庫，由各自從 AssetLib 安裝
+/game/addons/godotsteam/
+__pycache__/

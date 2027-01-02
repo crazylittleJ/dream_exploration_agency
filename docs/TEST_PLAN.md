@@ -1,4 +1,5 @@
 # Test Plan
+> 這份測試計畫對應舊的里程碑。現行測試見 [HOW_TO_PLAY](HOW_TO_PLAY.md#測試指令)。
 ## M0
 Review document links, approved/proposed distinction, exact combat formula, all damage routes and Nature subtypes, Kiyone reference, no art/code, templates and backlog. Owner acceptance required.
 ## Proposed test gates

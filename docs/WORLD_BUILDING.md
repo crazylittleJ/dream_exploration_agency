@@ -1,4 +1,6 @@
 # World Building
+> 中文設定集已移到 [setting/WORLD.md](setting/WORLD.md)，兩邊不一致時以設定集為準。
+
 Status: baseline adopted; details marked Proposed are not canon.
 D.E.A. (Dream Exploration Agency / 夢境探索事務所) investigates abnormal dreams in a future society. DreamLink is fictional neural technology enabling shared dream experiences while preserving normal sleep. Criminals exploit connected DreamLink devices to enter dreams, disrupt them, steal secrets or coerce victims. No remote entry without a connected interface; memories are reconstructed and unreliable, not directly readable files.
 DreamLinker is the approved term for a dream entrant, including agency agents and unauthorized entrants; never use DreamWalker as the class name.
