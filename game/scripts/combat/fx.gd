@@ -1,6 +1,6 @@
 class_name Fx
 ## 視覺特效。全部用程式產生，不需要貼圖。
-const KIND := {"ring": 0, "zone": 1, "warn": 2, "cone": 3, "shock": 4, "wall": 5, "slash": 6, "border": 7}
+const KIND := {"ring": 0, "zone": 1, "warn": 2, "cone": 3, "shock": 4, "wall": 5, "slash": 6, "border": 7, "lane": 8, "bubble": 9}
 static var _dot: Texture2D
 static var _pm := {}
 
@@ -13,6 +13,9 @@ static func disc(w: Node, pos: Vector3, r: float, kind: String, c: Color, time: 
 	var m := disc_mesh(r, kind, c, half_angle); w.add_child(m); m.global_position = pos + Vector3(0, 0.07, 0); m.rotation.y = yaw; var s: ShaderMaterial = m.material_override
 	var tw := m.create_tween(); tw.tween_method(func(v: float): s.set_shader_parameter("t", v), 0.0, 1.0, time); tw.tween_callback(m.queue_free); return m
 
+## 地面上的長條預警（寬 w、長 l，中心在 pos）
+static func lane(w_: Node, pos: Vector3, yaw: float, w: float, l: float, c: Color, time: float) -> void:
+	var m := disc_mesh(1.0, "lane", c); w_.add_child(m); m.global_position = pos + Vector3(0, 0.09, 0); m.rotation.y = yaw; m.scale = Vector3(w / 2, 1, l / 2); var s: ShaderMaterial = m.material_override; var tw := m.create_tween(); tw.tween_method(func(v: float): s.set_shader_parameter("t", v), 0.0, 1.0, time); tw.tween_callback(m.queue_free)
 static func slash(w: Node, pos: Vector3, yaw: float, r: float, half_angle: float, c: Color) -> void: disc(w, pos + Vector3(0, 0.75, 0), r, "slash", c, 0.24, yaw, half_angle)
 
 static func _mat(additive: bool) -> StandardMaterial3D:

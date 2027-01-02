@@ -1,24 +1,9 @@
 extends StageKit
 ## 街燈小鎮。往北（-Z）依序是車站前、商店街、河堤與老家、鐘樓廣場。
 var lamp_spots := {}               ## 段落 → 街燈位置
-var spawns := {}                   ## 段落 → 敵人出現位置
-var gates := {}                    ## 名稱 → { body, nodes }
 var photo := Vector3(-4.5, 1.2, -88.0)
 var boss_at := Vector3(0, 3.0, -124.0)
 var middle := Vector3(0, 3.0, -116.0)
-
-func gate(id: String, x0: float, x1: float, z: float, y: float, real := false) -> void:
-	var b := block(Vector3((x0 + x1) / 2, y + 2, z), Vector3(x1 - x0, 5, 0.5), 1, 0, false); var nodes: Array = []
-	if not real:
-		var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(x1 - x0, 2.6); m.mesh = q; var s := ShaderMaterial.new(); s.shader = preload("res://shaders/veil.gdshader"); m.material_override = s; m.position = Vector3((x0 + x1) / 2, y + 1.2, z); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); nodes.append(m)
-	gates[id] = {"body": b, "nodes": nodes}
-func open(id: String) -> void:
-	if not gates.has(id): return
-	var g: Dictionary = gates[id]; gates.erase(id); g.body.queue_free()
-	for n: Node3D in g.nodes:
-		var t := n.create_tween()
-		if n.has_meta("swing"): t.tween_property(n, "rotation_degrees:y", n.rotation_degrees.y + n.get_meta("swing"), 1.1).set_trans(Tween.TRANS_SINE)
-		else: t.tween_property(n, "scale:y", 0.01, 0.8); t.tween_callback(n.queue_free)
 
 func build() -> void:
 	var cob := ground_mat(0, "94909a", "77737f"); var earth := ground_mat(1, "8a7f86", "776c76"); var grass := ground_mat(2, "4f7a6c", "42695f"); var plaza := ground_mat(3, "9c97a2", "7f7a88", Vector2(middle.x, middle.z)); var stairs := ground_mat(6, "aaa6b2", "928e9c"); var deck := ground_mat(4, "a8704f", "86563f")

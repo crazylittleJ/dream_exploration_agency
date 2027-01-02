@@ -21,6 +21,8 @@ void fragment() {
 	} else if (kind == 4) { float w = 0.22 * (1.0 - t); a = smoothstep(t, t - 0.03, r) * smoothstep(t - w - 0.03, t - w, r) * (1.0 - t); c = mix(c, vec3(1.0), 0.35); }
 	else if (kind == 5) { float n = noise(vec2(UV.x * 16.0, UV.y * 4.0 - TIME * 3.0)); a = smoothstep(0.0, 0.25, UV.y) * smoothstep(1.0, 0.75, UV.y) * (0.45 + 0.5 * n) * smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.9, t); }
 	else if (kind == 7) { float w = fwidth(r) * 1.6 + 0.006; a = smoothstep(1.0, 1.0 - w, r) * smoothstep(1.0 - w * 3.2, 1.0 - w * 2.2, r) * step(0.35, fract(az * 9.549 + TIME * 0.15)) + smoothstep(1.0, 0.0, r) * 0.05 * step(r, 1.0); }
+	else if (kind == 8) { vec2 e = min(UV, 1.0 - UV); vec2 w = fwidth(UV) * 3.0 + 0.004; float edge = max(step(e.x, w.x), step(e.y, w.y)); a = edge + 0.16 + step(UV.y, t) * 0.32; }
+	else if (kind == 9) { float n = noise(vec2(az * 2.0 + TIME, r * 4.0)); a = smoothstep(1.0, 0.96, r) * (smoothstep(0.72, 0.98, r) * 0.9 + 0.10 + 0.14 * step(0.6, n)); }
 	else { float lead = mix(-angle, angle, clamp(t * 1.9, 0.0, 1.0)); float tail = smoothstep(lead - 1.5, lead, az) * step(az, lead); a = tail * smoothstep(1.0, 0.93, r) * smoothstep(0.35, 0.72, r) * (1.0 - smoothstep(0.5, 1.0, t)); c = mix(c, vec3(1.0), smoothstep(0.80, 0.95, r)); }
 	ALBEDO = c; ALPHA = clamp(a * color.a * alpha, 0.0, 1.0);
 }

@@ -7,18 +7,20 @@
 **[說明網站](https://crazylittlej.github.io/dream_exploration_agency/)**　·　**[下載](https://github.com/crazylittleJ/dream_exploration_agency/releases)**　·　**[遊玩與測試說明](docs/HOW_TO_PLAY.md)**　·　**[背景設定集](docs/setting/README.md)**
 
 ## Status
-Prototype 0.2：事務所 → 案件 001 → Boss → 回到事務所，可以完整遊玩。依專案擁有者指示，不再遵照原本的 M0～M7 里程碑。
+Prototype 0.3：兩個案件都可以從事務所出發，打完 Boss 再回來結案。依專案擁有者指示，不再遵照原本的 M0～M7 里程碑。
 
 ## Scope
 - Godot 4.8，全 3D 賽璐璐畫風，Windows 與 macOS。
 - 一到四人合作，房主制。IP 直連可用；Steam 連線已完成，尚待兩個真實帳號測試。
-- 四位探員、25 種探員技能（含普通攻擊）、三種敵人與 Boss「守燈人」。
+- 四位探員、25 種探員技能（含普通攻擊）、八種敵人與兩個 Boss。
+- 案件 001「不再亮起的街燈」：點亮並守住街燈。案件 002「沒有終點的末班車」：依線索分辨乘客的真偽。
 - 七種傷害類型、兩種護甲，公式見 [COMBAT_SPEC](docs/COMBAT_SPEC.md)。
 
 ## Design documents
 - [背景設定集（中文）](docs/setting/README.md)
 - [Combat specification](docs/COMBAT_SPEC.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [新增一個案件的步驟](docs/ADDING_A_CASE.md)
 - [AI development rules](AGENTS.md)
 
 ## Workflow

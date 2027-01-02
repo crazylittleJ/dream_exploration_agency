@@ -10,12 +10,13 @@ var sound := 0.8
 var fullscreen := false
 var friendly_fire := true
 var seen_opening := false
+var cleared: Array = []           ## 結過的案件
 var persist := true
 
 func _ready() -> void:
 	var c := ConfigFile.new()
 	if c.load(PATH) == OK:
-		for k in ["player_name", "agent", "last_ip", "music", "sound", "fullscreen", "friendly_fire", "seen_opening"]: set(k, c.get_value("dea", k, get(k)))
+		for k in ["player_name", "agent", "last_ip", "music", "sound", "fullscreen", "friendly_fire", "seen_opening", "cleared"]: set(k, c.get_value("dea", k, get(k)))
 	if not AgentDB.ALL.has(agent): agent = "vanguard"
 	for b in ["Music", "Sound"]:
 		if AudioServer.get_bus_index(b) < 0: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
@@ -28,5 +29,5 @@ func apply() -> void:
 func save() -> void:
 	if not persist: return
 	var c := ConfigFile.new()
-	for k in ["player_name", "agent", "last_ip", "music", "sound", "fullscreen", "friendly_fire", "seen_opening"]: c.set_value("dea", k, get(k))
+	for k in ["player_name", "agent", "last_ip", "music", "sound", "fullscreen", "friendly_fire", "seen_opening", "cleared"]: c.set_value("dea", k, get(k))
 	c.save(PATH)

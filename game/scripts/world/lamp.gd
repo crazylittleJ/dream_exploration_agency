@@ -28,6 +28,12 @@ func apply(l: bool, v: float) -> void:
 	if l == lit: return
 	lit = l; _refresh(); Fx.burst(world, global_position + Vector3(0, 3, 0), Color("ffc46b") if lit else Color("6a5cff"), 20, 3.0, 0.22, 0.7); Sfx.at("lamp_on" if lit else "lamp_off", global_position, -2.0)
 	if lit: Fx.disc(world, global_position, RADIUS, "shock", Color("ffc77d"), 0.7)
+# ---- 共用介面（world.gadgets）
+var verb := "按住　點亮街燈"
+func state_byte() -> int: return 1 if lit else 0
+func apply_state(s: int, v: float) -> void: apply(s == 1, v)
+func usable() -> bool: return not lit and visible
+func hold(dt: float, who: int) -> void: kindle(dt / KINDLE, who)
 # ---- 房主
 func kindle(v: float, who: int) -> void:
 	if lit: level = minf(level + v, 1.0); return

@@ -42,7 +42,8 @@ func _do(what: String) -> void:
 		"host": Game.screen._host()
 		"invite": h.show_invite()
 		"card": Online.service.invited.emit("小明", 1)
-		"result": h.show_result({"time": 754.0, "stats": AgentDB.ORDER.map(func(a): return {"name": AgentDB.ALL[a].name, "agent": a, "stats": {"kills": randi() % 60, "damage": randi() % 9000, "heal": randi() % 900, "revives": randi() % 4, "lamps": randi() % 9, "oops": randi() % 300}})})
+		"cases": h.show_cases()
+		"result": h.show_result({"case": Net.case_id, "time": 754.0, "stats": AgentDB.ORDER.map(func(a): return {"name": AgentDB.ALL[a].name, "agent": a, "stats": {"kills": randi() % 60, "damage": randi() % 9000, "heal": randi() % 900, "revives": randi() % 4, "lamps": randi() % 9, "tickets": randi() % 9, "oops": randi() % 300}})})
 ## 用真正的鍵盤滑鼠事件操作，確認玩家輸入路徑正常
 func _key(k: int, down: bool) -> void: var e := InputEventKey.new(); e.physical_keycode = k; e.keycode = k; e.pressed = down; Input.parse_input_event(e)
 func _mouse(b: int, down: bool) -> void: var e := InputEventMouseButton.new(); e.button_index = b; e.pressed = down; e.position = Vector2(640, 200); e.global_position = e.position; Input.parse_input_event(e)
@@ -56,6 +57,6 @@ func _snap() -> void:
 func _finish(code: int, s: String) -> void: print(s, "  ", line()); set_process(false); await get_tree().create_timer(0.4, true, false, true).timeout; get_tree().quit(code)
 func line() -> String:
 	var w: Node = Net.world; var s := "[%s] t=%.0f %s" % [Prefs.player_name, _t, Game.place]
-	if w == null or w.get("stage") == null: return s + " roster=%d" % Net.count()
-	for e in w.enemies(): if e.kind == "keeper": s += " boss=%d/%d st=%d ph=%d at=%s me=%s" % [e.hp, e.max_hp, e.state, e.phase, e.global_position.round(), w.local.global_position.round() if w.local else ""]
-	return s + " stage=%d %s enemies=%d lamps=%d meter=%.2f hp=%s downs=%s skills=%s bytes=%d" % [w.stage, w.phase, w.enemies().size(), w.lamps.filter(func(l): return l.lit).size(), w.meter(), w.agents().map(func(a): return int(a.hp)), w.agents().filter(func(a): return not a.alive()).size(), w.local.skills.slice(3) if w.local else [], Net.bytes_out]
+	if w == null or w.get("stage") == null: return s + " roster=%d case=%s" % [Net.count(), Net.case_id]
+	for e in w.enemies(): if e.is_boss(): s += " boss=%d/%d st=%d ph=%d at=%s me=%s" % [e.hp, e.max_hp, e.state, e.phase, e.global_position.round(), w.local.global_position.round() if w.local else ""]
+	return s + " stage=%d %s enemies=%d lamps=%d meter=%.2f hp=%s downs=%s skills=%s bytes=%d retries=%d" % [w.stage, w.phase, w.enemies().size(), w.gadgets.filter(func(g): return not g.usable()).size(), w.meter(), w.agents().map(func(a): return int(a.hp)), w.agents().filter(func(a): return not a.alive()).size(), w.local.skills.slice(3) if w.local else [], Net.bytes_out, w.assist]

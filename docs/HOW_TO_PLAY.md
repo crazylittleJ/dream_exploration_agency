@@ -18,8 +18,17 @@
 | 技能一、二 | 右鍵、Q | LT、LB |
 | 領悟的技能 | E、R、C | RB、X、Y |
 | 閃避 | 空白鍵 | A |
-| 互動、點燈、救人 | F（點燈與救人要按住） | B |
+| 互動、點燈、檢票、救人 | F（點燈、檢票與救人要按住） | B |
 | 選單 | Esc | Start |
+
+## 選擇案件
+
+在事務所走到任務板前按 F，就能選擇要出發的案件。由房主決定，隊友也可以打開來看。結案之後，任務板會自動換成下一件。
+
+| 案件 | 玩法 |
+| --- | --- |
+| 001 不再亮起的街燈 | 點亮街燈，形成安全區，別讓影子把燈熄掉 |
+| 002 沒有終點的末班車 | 看右上角的線索分辨乘客。真正的乘客按住 F 檢票，冒充者直接攻擊 |
 
 ## 多人連線
 
@@ -67,8 +76,10 @@ python tools/get_godotsteam.py
 | 技能傷害、冷卻、說明 | `game/data/skill_db.gd` |
 | 探員血量、速度、起始技能 | `game/data/agent_db.gd` |
 | 敵人血量、抗性、人數加成 | `game/data/enemy_db.gd` |
-| 敵人波次、小潔台詞 | `game/data/case_001.gd` |
-| 小鎮的建築與街燈位置 | `game/scripts/world/town_level.gd` |
+| 敵人波次、小潔台詞 | `game/data/case_001.gd`、`case_002.gd` |
+| 分辨乘客的線索 | `game/data/case_002.gd` 的 `CLUES` |
+| 場景配置 | `game/scripts/world/town_level.gd`、`train_level.gd` |
+| 新增一個案件 | 照 [ADDING_A_CASE](ADDING_A_CASE.md) 的步驟 |
 | 角色外型、場景物件 | `tools/art/`（Blender Python） |
 | 音樂、音效 | `tools/audio/make_audio.py` |
 
@@ -81,10 +92,10 @@ godot --headless --path game dev/tests.tscn
 ```
 
 ```bash
-godot --headless --fixed-fps 60 --path game -- --solo --mission --bot=1 --watch=1000 --agent=ranger
+godot --headless --fixed-fps 60 --path game -- --solo --mission --case=002 --bot=1 --watch=1000 --agent=ranger
 ```
 
-第一行是單元測試。第二行讓自動玩家單人打完整個案件，最後會印出 `RESULT win=true`。
+第一行是單元測試。第二行讓自動玩家單人打完整個案件，最後會印出 `RESULT win=true`。`--case=001` 可以換成第一個案件。
 
 安裝 GodotSteam 之後，可以檢查遊戲用到的每個 Steam 呼叫是否仍與外掛相符。更新外掛版本時請先跑這一項：
 
