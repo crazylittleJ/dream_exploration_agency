@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="D.E.A. 夢境探索事務所"
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 boot_splash/bg_color=Color(0.07, 0.075, 0.14, 1)
@@ -16,8 +16,8 @@ config/icon="res://assets/icon.png"
 Prefs="*res://scripts/core/prefs.gd"
 Sfx="*res://scripts/core/sfx.gd"
 Net="*res://scripts/core/net.gd"
-SteamLobby="*res://scripts/core/steam_lobby.gd"
 Game="*res://scripts/core/game.gd"
+Online="*res://scripts/online/online.gd"
 
 [display]
 

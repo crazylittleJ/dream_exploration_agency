@@ -1,6 +1,6 @@
 extends Node
 ## 連線層（autoload: Net）。房主制：房主的遊戲就是伺服器，最多四人。
-## 傳輸方式有三種：單人、IP 直連（ENet）、Steam。上層程式不需要知道用的是哪一種。
+## 傳輸方式有三種：單人、IP 直連（ENet）、線上服務（Steam 等，見 scripts/online/）。上層程式不需要知道用的是哪一種。
 ##
 ## 世界（事務所或任務）的所有訊息都經過這裡轉送：
 ##   tell("名稱", [..])      房主 → 所有人，呼叫 world.net_名稱(..)
@@ -11,16 +11,20 @@ signal status(text: String)
 signal failed(reason: String)
 signal dropped(reason: String)
 
-enum Mode { NONE, SOLO, ENET, STEAM }
+enum Mode { NONE, SOLO, ENET, ONLINE }
 const PORT := 24680
 const MAX_PLAYERS := 4
-const VERSION := "0.1.0"
+const VERSION := "0.2.0"
+const JOIN_WAIT := 25.0       ## 加入時最多等幾秒
 
 var mode := Mode.NONE
 var roster := {}          ## peer id → { name, agent, ready, skills, loaded, stats }
 var epoch := 0            ## 每換一次場景加一；舊場景的訊息會被丟掉
 var world: Node = null
 var bytes_out := 0
+var _joining := 0.0
+var _seq := 0                 ## 快照序號：不是每種傳輸都保證順序，過期的要丟掉
+var _seen := {}
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -33,7 +37,7 @@ func is_host() -> bool: return mode != Mode.NONE and multiplayer.is_server()
 func my_id() -> int: return multiplayer.get_unique_id() if mode != Mode.NONE else 1
 func me() -> Dictionary: return roster.get(my_id(), {})
 func count() -> int: return roster.size()
-func online() -> bool: return mode == Mode.ENET or mode == Mode.STEAM
+func online() -> bool: return mode == Mode.ENET or mode == Mode.ONLINE
 
 func _card() -> Dictionary: return {"name": Prefs.player_name, "agent": Prefs.agent, "ready": false, "skills": [], "loaded": false, "stats": {}}
 
@@ -50,10 +54,10 @@ func host_enet(port := PORT) -> bool:
 func join_enet(ip: String, port := PORT) -> bool:
 	leave(); var p := ENetMultiplayerPeer.new(); var e := p.create_client(ip, port)
 	if e != OK: _fail("IP 位址格式不正確。"); return false
-	multiplayer.multiplayer_peer = p; mode = Mode.ENET; status.emit("正在連線到 %s …" % ip); return true
+	multiplayer.multiplayer_peer = p; mode = Mode.ENET; _joining = JOIN_WAIT; status.emit("正在連線到 %s …" % ip); return true
 
-func host_with(peer: MultiplayerPeer) -> void: _begin_host(peer, Mode.STEAM)
-func join_with(peer: MultiplayerPeer) -> void: multiplayer.multiplayer_peer = peer; mode = Mode.STEAM; status.emit("正在同步到房主的夢境 …")
+func host_with(peer: MultiplayerPeer) -> void: _begin_host(peer, Mode.ONLINE)
+func join_with(peer: MultiplayerPeer) -> void: multiplayer.multiplayer_peer = peer; mode = Mode.ONLINE; _joining = JOIN_WAIT; status.emit("正在同步到房主的夢境 …")
 
 func _begin_host(p: MultiplayerPeer, m: Mode) -> void:
 	multiplayer.multiplayer_peer = p; mode = m; roster = {1: _card()}; roster_changed.emit()
@@ -61,7 +65,13 @@ func _begin_host(p: MultiplayerPeer, m: Mode) -> void:
 func leave() -> void:
 	if multiplayer.multiplayer_peer and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer: multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); mode = Mode.NONE; roster = {}; epoch += 1
-	SteamLobby.leave()
+	_joining = 0.0; _seen.clear(); Online.service.leave()
+
+func _process(dt: float) -> void:
+	if _joining <= 0.0: return
+	if not roster.is_empty(): _joining = 0.0; return
+	_joining -= dt
+	if _joining <= 0.0: _fail("連線逾時，房主沒有回應。")
 
 func _fail(reason: String) -> void: leave(); failed.emit(reason)
 func _drop(reason: String) -> void: leave(); dropped.emit(reason)
@@ -71,7 +81,7 @@ func _on_connected() -> void: _hello.rpc_id(1, VERSION, _card())
 func _on_peer_connected(_id: int) -> void: pass
 func _on_peer_left(id: int) -> void:
 	if not roster.has(id): return
-	var n: String = roster[id].name; roster.erase(id)
+	var n: String = roster[id].name; roster.erase(id); _seen.erase(id)
 	if is_host(): _sync_roster(); if world and world.has_method("peer_left"): world.peer_left(id, n)
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -118,12 +128,16 @@ func _to_host(ep: int, m: String, args: Array) -> void:
 	if is_host() and ep == epoch and world and roster.has(id) and args.size() < 8 and world.has_method("req_" + m): world.callv("req_" + m, [id] + args)
 
 func send_state(b: PackedByteArray) -> void:
-	if not is_host(): _state.rpc_id(1, epoch, b)
+	if not is_host(): _seq = (_seq + 1) & 0xFFFF; _state.rpc_id(1, epoch, _seq, b)
+## 序號比上次新才接受（會繞回）
+func _fresh(id: int, seq: int) -> bool:
+	if _seen.has(id) and (((seq - _seen[id]) & 0xFFFF) == 0 or ((seq - _seen[id]) & 0xFFFF) > 32767): return false
+	_seen[id] = seq; return true
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
-func _state(ep: int, b: PackedByteArray) -> void:
-	if is_host() and ep == epoch and world: world.recv_state(multiplayer.get_remote_sender_id(), b)
+func _state(ep: int, seq: int, b: PackedByteArray) -> void:
+	if is_host() and ep == epoch and world and _fresh(multiplayer.get_remote_sender_id(), seq): world.recv_state(multiplayer.get_remote_sender_id(), b)
 func send_snapshot(b: PackedByteArray) -> void:
-	if online() and roster.size() > 1: bytes_out += b.size() * (roster.size() - 1); _snapshot.rpc(epoch, b)
+	if online() and roster.size() > 1: bytes_out += b.size() * (roster.size() - 1); _seq = (_seq + 1) & 0xFFFF; _snapshot.rpc(epoch, _seq, b)
 @rpc("authority", "call_remote", "unreliable_ordered", 2)
-func _snapshot(ep: int, b: PackedByteArray) -> void:
-	if ep == epoch and world: world.recv_snapshot(b)
+func _snapshot(ep: int, seq: int, b: PackedByteArray) -> void:
+	if ep == epoch and world and _fresh(1, seq): world.recv_snapshot(b)

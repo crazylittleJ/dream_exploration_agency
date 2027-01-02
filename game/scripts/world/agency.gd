@@ -40,6 +40,7 @@ func _bar(p: Vector3, s: Vector3, m: Material) -> void: var b := MeshInstance3D.
 
 func _greet() -> void:
 	var r := Game.last_result
+	if Net.mode == Net.Mode.ONLINE and Net.is_host() and Net.count() < 4: hud.toast("按 Esc 可以邀請好友")
 	if r.is_empty(): hud.say([["smile", "同步成功。歡迎來到事務所。" if data.get("late", false) else "早安，探員。新的委託到了，請過來這邊。"]]); return
 	hud.say(Case001.RETURN_WIN if r.win else Case001.RETURN_FAIL)
 	if r.win: hud.show_result(r)

@@ -4,14 +4,14 @@
 
 固定 45 度視角的 3D 合作動作遊戲，一到四人連線，玩法類似《九張羊皮紙》。玩家是 DreamLinker，進入委託人的夢境調查異常，小潔在線上支援。
 
-**[遊玩與測試說明](docs/HOW_TO_PLAY.md)**　·　**[背景設定集](docs/setting/README.md)**
+**[說明網站](https://crazylittlej.github.io/dream_exploration_agency/)**　·　**[下載](https://github.com/crazylittleJ/dream_exploration_agency/releases)**　·　**[遊玩與測試說明](docs/HOW_TO_PLAY.md)**　·　**[背景設定集](docs/setting/README.md)**
 
 ## Status
-Prototype 0.1：事務所 → 案件 001 → Boss → 回到事務所，可以完整遊玩。依專案擁有者指示，不再遵照原本的 M0～M7 里程碑。
+Prototype 0.2：事務所 → 案件 001 → Boss → 回到事務所，可以完整遊玩。依專案擁有者指示，不再遵照原本的 M0～M7 里程碑。
 
 ## Scope
 - Godot 4.8，全 3D 賽璐璐畫風，Windows 與 macOS。
-- 一到四人合作，房主制。IP 直連可用；Steam 大廳已實作，尚待實機測試。
+- 一到四人合作，房主制。IP 直連可用；Steam 連線已完成，尚待兩個真實帳號測試。
 - 四位探員、25 種探員技能（含普通攻擊）、三種敵人與 Boss「守燈人」。
 - 七種傷害類型、兩種護甲，公式見 [COMBAT_SPEC](docs/COMBAT_SPEC.md)。
 
