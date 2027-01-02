@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh">
+<html lang="zh-Hant-TW" data-lang="zh">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D.E.A. 夢境探索事務所</title>
-<meta name="description" content="一到四人合作的 3D 動作遊戲。進入委託人的夢境，點亮不再亮起的街燈。">
+<meta name="description" content="一到四人合作的 3D 動作遊戲。進入委託人的夢境，點亮不再亮起的街燈，在沒有終點的末班車上找出冒充者。">
 <meta name="theme-color" content="#12122b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="D.E.A. 夢境探索事務所 · Dream Exploration Agency">
 <meta property="og:description" content="一到四人合作的 3D 動作遊戲 · A co-op action game for one to four players">
 <meta property="og:image" content="https://crazylittlej.github.io/dream_exploration_agency/site/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://crazylittlej.github.io/dream_exploration_agency/">
+<link rel="alternate" hreflang="zh-Hant-TW" href="https://crazylittlej.github.io/dream_exploration_agency/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://crazylittlej.github.io/dream_exploration_agency/?lang=en">
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/site.css">
@@ -21,7 +24,7 @@
   try { s = localStorage.getItem('dea-lang'); } catch (e) {}
   var l = q || s || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
   document.documentElement.dataset.lang = l === 'en' ? 'en' : 'zh';
-  document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hant';
+  document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hant-TW';
 })();
 </script>
 </head>
@@ -31,13 +34,14 @@
 <header class="bar">
   <a class="mark" href="#top">D.E.A.</a>
   <nav aria-label="Sections">
-    <a href="#play"><span class="zh">玩法</span><span class="en">Gameplay</span></a>
+    <a href="#play"><span class="zh">案件 001</span><span class="en">Case 001</span></a>
+    <a href="#train"><span class="zh">案件 002</span><span class="en">Case 002</span></a>
     <a href="#agents"><span class="zh">探員</span><span class="en">Agents</span></a>
     <a href="#together"><span class="zh">連線</span><span class="en">Multiplayer</span></a>
     <a href="#download"><span class="zh">下載</span><span class="en">Download</span></a>
   </nav>
   <div class="lang" role="group" aria-label="Language / 語言">
-    <button type="button" data-set="zh" lang="zh-Hant">中文</button>
+    <button type="button" data-set="zh" lang="zh-Hant-TW">繁體中文</button>
     <button type="button" data-set="en" lang="en">English</button>
   </div>
 </header>
@@ -53,8 +57,8 @@
       <a class="btn" data-file="DEA-Windows.zip" href="https://github.com/crazylittleJ/dream_exploration_agency/releases/latest/download/DEA-Windows.zip"><b><span class="zh">下載 Windows 版</span><span class="en">Download for Windows</span></b><small></small></a>
       <a class="btn" data-file="DEA-macOS.zip" href="https://github.com/crazylittleJ/dream_exploration_agency/releases/latest/download/DEA-macOS.zip"><b><span class="zh">下載 macOS 版</span><span class="en">Download for macOS</span></b><small></small></a>
     </div>
-    <p class="note zh">3D 合作動作遊戲，1～4 人。遊戲內文字為繁體中文。</p>
-    <p class="note en">A 3D co-op action game for 1–4 players. In&#8209;game text is Traditional Chinese.</p>
+    <p class="note zh">3D 合作動作遊戲，1～4 人，目前有兩個案件。遊戲內文字為繁體中文。</p>
+    <p class="note en">A 3D co-op action game for 1–4 players, with two cases so far. In&#8209;game text is Traditional Chinese.</p>
   </div>
   <img class="cast" src="site/cast.webp" width="1135" height="820" alt="四位探員、小潔與黑貓 / The four agents with Kiyone and her black cat">
 </section>
@@ -68,6 +72,8 @@
 
 <section class="lit" id="play">
   <h2><span class="zh">光在哪裡，<wbr>哪裡就安全</span><span class="en">Where there is light, you are safe</span></h2>
+  <p class="under zh">案件 001　不再亮起的街燈</p>
+  <p class="under en">Case 001: The Streetlights That Went Out</p>
   <div class="beats">
     <div>
       <img src="site/plaza.webp" width="1280" height="720" loading="lazy" alt="">
@@ -86,6 +92,32 @@
       <h3><span class="zh">火不分敵我</span><span class="en">Fire takes no sides</span></h3>
       <p class="zh">你的火牆也會燒到隊友。有人倒下時，靠過去按住互動鍵，幫對方重新同步。</p>
       <p class="en">Your wall of fire burns friends too. When someone falls, stand close and hold the interact key to bring them back into sync.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lit" id="train">
+  <h2><span class="zh">每一位乘客，<wbr>都是同一張臉</span><span class="en">Every passenger wears the same face</span></h2>
+  <p class="under zh">案件 002　沒有終點的末班車</p>
+  <p class="under en">Case 002: The Last Train With No Final Stop</p>
+  <div class="beats">
+    <div>
+      <img src="site/tickets.webp" width="1280" height="720" loading="lazy" alt="">
+      <h3><span class="zh">找出冒充者</span><span class="en">Find the impostors</span></h3>
+      <p class="zh">小潔會給你線索：帽子、行李、圍巾，還有一直盯著你看的人。真正的乘客要檢票，冒充的直接拆穿。線索每次都不同。</p>
+      <p class="en">Kiyone gives you clues: a hat, a suitcase, a scarf, or someone who will not stop staring. Punch tickets for the real passengers and attack the impostors. The clues change every time.</p>
+    </div>
+    <div>
+      <img src="site/beam.webp" width="1280" height="720" loading="lazy" alt="">
+      <h3><span class="zh">站到沒有紅光的地方</span><span class="en">Stand clear of the red</span></h3>
+      <p class="zh">貨車沒有車頂，號誌橫樑會掃過整節車廂，只留下一個缺口。時機抓得準，橫樑也會替你清掉影子。</p>
+      <p class="en">The freight car has no roof. Signal beams sweep its full length and leave a single gap. Time it well and they clear the shadows for you.</p>
+    </div>
+    <div>
+      <img src="site/copy.webp" width="1280" height="720" loading="lazy" alt="">
+      <h3><span class="zh">它學得會臉，<wbr>學不會名字</span><span class="en">It copies faces, not names</span></h3>
+      <p class="zh">拾面者會變成你們的樣子，混進隊伍裡。看清楚頭上的名牌，寫錯字的那一個就是它。</p>
+      <p class="en">The Face Collector turns into your team and hides among you. Read the name tags: the misspelled one is the boss.</p>
     </div>
   </div>
 </section>
@@ -125,8 +157,8 @@
       <tr><td><span class="zh">起始技能</span><span class="en">Starting skills</span></td><td><span class="zh">右鍵</span><span class="en">Right click</span> <kbd>Q</kbd></td><td><kbd>LT</kbd><kbd>LB</kbd></td></tr>
       <tr><td><span class="zh">領悟的技能</span><span class="en">Learned skills</span></td><td><kbd>E</kbd><kbd>R</kbd><kbd>C</kbd></td><td><kbd>RB</kbd><kbd>X</kbd><kbd>Y</kbd></td></tr>
       <tr><td><span class="zh">閃避</span><span class="en">Dash</span></td><td><kbd class="wide"><span class="zh">空白鍵</span><span class="en">Space</span></kbd></td><td><kbd>A</kbd></td></tr>
-      <tr><td><span class="zh">點燈、救人、互動</span><span class="en">Light, revive, interact</span></td><td><kbd>F</kbd> <span class="zh">點燈與救人要按住</span><span class="en">hold for lamps and revives</span></td><td><kbd>B</kbd></td></tr>
-      <tr><td><span class="zh">選單</span><span class="en">Menu</span></td><td><kbd>Esc</kbd></td><td><kbd>Start</kbd></td></tr>
+      <tr><td><span class="zh">點燈、檢票、救人</span><span class="en">Light, punch, revive</span></td><td><kbd>F</kbd> <span class="zh">要按住</span><span class="en">hold</span></td><td><kbd>B</kbd></td></tr>
+      <tr><td><span class="zh">選單</span><span class="en">Menu</span></td><td><kbd>Esc</kbd> <span class="zh">卡住時也能從這裡脫困</span><span class="en">also frees you if you get stuck</span></td><td><kbd>Start</kbd></td></tr>
     </tbody>
   </table></div>
 </section>
@@ -138,13 +170,13 @@
       <h3><span class="zh">用 IP 直連</span><span class="en">Direct IP</span></h3>
       <ol class="zh"><li>一個人選「建立房間」，再選「用 IP 直連開房」。</li><li>按 <kbd>Esc</kbd> 看自己的 IP，傳給朋友。</li><li>朋友選「加入房間」，輸入這個 IP。</li></ol>
       <ol class="en"><li>One player picks 建立房間 (Create room), then 用 IP 直連開房 (Host by IP).</li><li>Press <kbd>Esc</kbd> to see your IP and send it to friends.</li><li>Friends pick 加入房間 (Join room) and type it in.</li></ol>
-      <p class="zh">在同一個區域網路可以直接連。跨網路時，房主要在路由器開放 UDP 24680。</p>
-      <p class="en">This works as is on the same local network. Over the internet, the host needs to forward UDP 24680 on the router.</p>
+      <p class="zh">在同一個區域網路可以直接連。跨網路時，房主要在路由器開放 UDP 24680。所有人要使用相同的版本。</p>
+      <p class="en">This works as is on the same local network. Over the internet, the host needs to forward UDP 24680 on the router. Everyone needs the same version.</p>
     </div>
     <div>
       <h3><span class="zh">用 Steam 邀請</span><span class="en">Steam invites</span></h3>
-      <p class="zh">Steam 連線正在測試，還沒有放進公開版本。完成後會出現在下載頁的新版本裡。</p>
-      <p class="en">Steam multiplayer is being tested and is not in the public build yet. It will arrive in a later release on the download page.</p>
+      <p class="zh">Steam 連線已經完成，正在小範圍測試，還沒有放進公開下載的版本。</p>
+      <p class="en">Steam multiplayer is finished and in limited testing. It is not in the public download yet.</p>
       <p class="zh">房主的遊戲就是伺服器，所以房主離開時，整局會結束。</p>
       <p class="en">The host’s game is the server, so the session ends when the host leaves.</p>
     </div>
