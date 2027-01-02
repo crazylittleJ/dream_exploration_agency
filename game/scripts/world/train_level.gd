@@ -2,6 +2,7 @@ extends StageKit
 ## 沒有終點的末班車。往北（-Z）依序是展望車、餐車、貨車、轉車台。列車不動，是外面的星海在後退。
 var seats := {}                    ## 段落 → 乘客位置
 var case_spots: Array = []         ## 皮箱怪藏身的位置
+var bounds := Rect2(-17, -134, 34, 145)      ## 探員不該走出去的範圍，由 dev/pockets.gd 檢查
 var middle := Vector3(0, 0, -117.0)
 var boss_at := Vector3(0, 0, -123.5)
 var speed := 17.0                  ## 列車目前的速度（公尺／秒）
@@ -31,7 +32,9 @@ func _rails(x: float, z0: float, z1: float) -> void:
 	for s in [-1, 1]: for i in int((z0 - z1) / 2.0): put("Train/deckrail", Vector3(s * x, 0, z0 - 1.0 - i * 2.0), 90)
 	for s in [-1, 1]: block(Vector3(s * (x + 0.1), 1.2, (z0 + z1) / 2), Vector3(0.3, 2.6, z0 - z1), 2)
 func _seat(stage: String, x: float, z: float, taken := true, yaw := 0.0) -> void:
-	put("Train/seat", Vector3(x, 0, z), yaw, Vector3(1.6, 0.9, 0.9), 2); if taken: seats[stage].append(Vector3(x, 0, z))
+	put("Train/seat", Vector3(x, 0, z), yaw); if taken: seats[stage].append(Vector3(x, 0, z))
+## 靠牆的家具用一整塊碰撞盒補到牆邊，才不會留下把人卡住的窄縫。x 是靠走道那一側
+func _nook(x: float, z0: float, z1: float) -> void: block(Vector3((x + signf(x) * 6.3) / 2, 0.45, (z0 + z1) / 2), Vector3(6.3 - absf(x), 0.9, absf(z1 - z0)), 2)
 func _lamp(p: Vector3, e := 1.35, r := 8.0) -> void: put("Train/pendant", p); glow(p + Vector3(0, -0.3, 0), Color("ffb765"), e, r)
 
 func build() -> void:
@@ -39,14 +42,15 @@ func build() -> void:
 	# ---------------- 展望車 z 10..-16（後半段是露天平台）
 	_car(10, -16, wood); _rails(6.0, 10, 2); for i in 6: put("Train/deckrail", Vector3(-5 + i * 2.0, 0, 9.9), 0)
 	block(Vector3(0, 1.2, 10.1), Vector3(12.6, 2.6, 0.3), 2); _sides(2, -14); for s in [-1, 1]: block(Vector3(s * 6.3, 1.3, -15), Vector3(0.5, 3.0, 2.2))
-	_end(-15.8); for s in [-1, 1]: put("Town/bench", Vector3(s * 4.9, 0, 6.6), -90.0 * s, Vector3(1.8, 0.8, 0.6), 2); _lamp(Vector3(s * 3.4, 2.5, 0.0), 1.1, 7.0)
-	_seat("deck", -4.3, -3.2); _seat("deck", 4.3, -4.6); _seat("deck", -4.3, -9.4); _seat("deck", 4.3, -11.0); put("Train/luggage", Vector3(4.9, 0, -7.6), -90, Vector3(1.5, 0.8, 0.5), 2); put("Train/table", Vector3(-4.6, 0, -6.2), 0, Vector3(1.0, 0.8, 1.0), 2); _lamp(Vector3(0, 2.7, -6.0)); _lamp(Vector3(0, 2.7, -12.5), 1.1)
+	_end(-15.8); for s in [-1, 1]: put("Town/bench", Vector3(s * 4.9, 0, 6.6), -90.0 * s); _nook(s * 4.5, 5.6, 7.6); _lamp(Vector3(s * 3.4, 2.5, 0.0), 1.1, 7.0)
+	_seat("deck", -4.3, -3.2); _seat("deck", 4.3, -4.6); _seat("deck", -4.3, -9.4); _seat("deck", 4.3, -11.0); put("Train/luggage", Vector3(4.9, 0, -7.6), -90); _nook(4.6, -8.4, -6.8); put("Train/table", Vector3(-4.6, 0, -6.2)); _nook(-4.1, -6.7, -5.7); for p in seats.deck: _nook(signf(p.x) * 3.5, p.z - 0.45, p.z + 0.45)
+	_lamp(Vector3(0, 2.7, -6.0)); _lamp(Vector3(0, 2.7, -12.5), 1.1)
 	spawns.deck = [Vector3(-2.5, 0, -14), Vector3(2.5, 0, -14), Vector3(0, 0, -12), Vector3(-4.5, 0, 3), Vector3(4.5, 0, 3)]; gate("deck", -1.5, 1.5, -15.8, 0); _link(-16, -19)
 	# ---------------- 餐車 z -19..-49
 	_car(-19, -49, wood); _end(-19.2); _sides(-19, -47); for s in [-1, 1]: block(Vector3(s * 6.3, 1.3, -48), Vector3(0.5, 3.0, 2.2))
 	_end(-48.8); _seat("dining", -4.4, -24.0); _seat("dining", 4.4, -25.5); _seat("dining", -4.4, -30.6); _seat("dining", 4.4, -32.0); _seat("dining", -4.4, -37.2); _seat("dining", -4.4, -43.8); _seat("dining", 4.4, -44.6)
-	for p in [Vector3(-4.5, 0, -22.4), Vector3(4.5, 0, -23.9), Vector3(-4.5, 0, -29.0), Vector3(4.5, 0, -30.4), Vector3(-4.5, 0, -35.6), Vector3(-4.5, 0, -42.2), Vector3(4.5, 0, -43.0)]: put("Train/table", p, randf_range(-20, 20), Vector3(1.0, 0.8, 1.0), 2)
-	put("Train/counter", Vector3(5.1, 0, -38.0), -90, Vector3(3.3, 1.1, 0.8), 2); put("Train/luggage", Vector3(5.1, 0, -28.2), -90, Vector3(1.5, 0.8, 0.5), 2); put("Train/luggage", Vector3(-5.1, 0, -40.4), 90, Vector3(1.5, 0.8, 0.5), 2)
+	for p in seats.dining: put("Train/table", p + Vector3(signf(p.x) * 0.1, 0, 1.6), randf_range(-20, 20)); _nook(signf(p.x) * 3.6, p.z - 0.45, p.z + 2.1)
+	put("Train/counter", Vector3(5.1, 0, -38.0), -90); _nook(4.7, -39.7, -36.3); put("Train/luggage", Vector3(5.1, 0, -28.2), -90); _nook(4.8, -29.9, -27.4); put("Train/luggage", Vector3(-5.1, 0, -40.4), 90); _nook(-4.8, -41.8, -39.6)
 	case_spots = [Vector3(-2.4, 0, -33.4), Vector3(5.0, 0, -35.2), Vector3(-5.1, 0, -26.8), Vector3(2.6, 0, -41.0), Vector3(-2.8, 0, -46.4), Vector3(3.0, 0, -28.0)]; for i in 4: _lamp(Vector3(0, 2.7, -23.5 - i * 7.0))
 	spawns.dining = [Vector3(0, 0, -46.5), Vector3(-2, 0, -46), Vector3(2, 0, -46.5), Vector3(-1.5, 0, -36), Vector3(1.5, 0, -33)]; gate("dining", -1.5, 1.5, -48.8, 0); _link(-49, -52)
 	# ---------------- 貨車 z -52..-96（露天，會有橫樑掃過）

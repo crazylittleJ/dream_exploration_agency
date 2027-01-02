@@ -1,6 +1,7 @@
 extends StageKit
 ## 街燈小鎮。往北（-Z）依序是車站前、商店街、河堤與老家、鐘樓廣場。
 var lamp_spots := {}               ## 段落 → 街燈位置
+var bounds := Rect2(-26, -134, 52, 149)      ## 探員不該走出去的範圍（x、z、寬、長），由 dev/pockets.gd 檢查
 var photo := Vector3(-4.5, 1.2, -88.0)
 var boss_at := Vector3(0, 3.0, -124.0)
 var middle := Vector3(0, 3.0, -116.0)
@@ -12,6 +13,8 @@ func build() -> void:
 	put("Town/station", Vector3(-12.6, 0, 3.5), 90, Vector3(11, 5, 4.4)); board_text(Vector3(-10.10, 2.95, 3.5), "夢見丘", 90, 0.0046); put("Town/train", Vector3(-19.5, -0.2, 3), 90); floor_rect(-22.5, -16.8, -14, 20, -0.15, ground_mat(6, "6f7190", "5b5d7c")); put("Town/mailbox", Vector3(-9.2, 0, -3.6), 90, Vector3(0.6, 1.3, 0.6), 2); put("Town/vending", Vector3(-10.1, 0, -5.4), 90, Vector3(1.0, 1.9, 0.8)); put("Town/vending", Vector3(-10.1, 0, -6.6), 90, Vector3(1.0, 1.9, 0.8)); put("Town/bench", Vector3(-8.8, 0, 8.4), 90, Vector3(1.8, 0.8, 0.6), 2)
 	put("Town/house_a", Vector3(12.2, 0, -7), -90, Vector3(5.4, 5, 4.6)); put("Town/house_b", Vector3(12.0, 0, 0.0), -90, Vector3(4.8, 5, 4.4)); put("Town/house_c", Vector3(12.0, 0, 6.8), -90, Vector3(4.4, 4, 4.2)); put("Town/sakura", Vector3(7.6, 0, 9.6), 20, Vector3(0.7, 3, 0.7), 2, 1.15, 0.03); put("Town/sakura", Vector3(-6.4, 0, 12.0), 140, Vector3(0.7, 3, 0.7), 2, 1.0, 0.03); put("Town/kiosk", Vector3(6.4, 0, -11.4), 0, Vector3(2.2, 1.9, 0.4)); put("Town/pole", Vector3(8.6, 0, -11.6), 0, Vector3(0.4, 4, 0.4)); put("Town/pole", Vector3(-7.6, 0, -11.6), 0, Vector3(0.4, 4, 0.4)); put("Town/pots", Vector3(9.3, 0, 4.0), -90, Vector3(1.1, 0.7, 0.4), 2); put("Town/crates", Vector3(9.2, 0, -3.5), -80, Vector3(1.4, 0.9, 0.7), 2)
 	for x in [-13.2, 13.2]: block(Vector3(x, 2, 0), Vector3(0.6, 4, 30))
+	for p in [Vector3(8.7, 0.5, -12.1), Vector3(-7.5, 0.5, -12.1), Vector3(-13.8, 1.7, -88.2)]: block(p, Vector3(1.0, 1.0, 1.0), 2)
+	block(Vector3(7.9, 0.5, -12.0), Vector3(2.6, 1.0, 1.0), 2); block(Vector3(-9.1, 3, -94.8), Vector3(9.8, 4, 1.4))      # 補掉會卡住人的窄縫（dev/pockets.gd 找出來的）
 	block(Vector3(0, 2, 14.6), Vector3(28, 4, 0.8)); for i in 7: put("Town/fence", Vector3(-6 + i * 2.0, 0, 14.0), 0)
 	for s in [-1, 1]: block(Vector3(s * 10.2, 2, -12.8), Vector3(7.0, 4, 0.8)); put("Town/wall", Vector3(s * 7.9, 0, -12.6), 0); put("Town/wall", Vector3(s * 9.9, 0, -12.6), 0)
 	lamp_spots.station = [Vector3(0, 0, -2.5)]; spawns.station = [Vector3(-7, 0, -9.5), Vector3(7, 0, -9), Vector3(8.5, 0, 3), Vector3(-7.5, 0, 9.5), Vector3(4.5, 0, 11), Vector3(0, 0, -10.5)]; gate("station", -6.8, 6.8, -12.8, 0)
@@ -22,9 +25,15 @@ func build() -> void:
 		var left: String = shops[i]; var right: String = shops[(i + 2) % 6]
 		if i != 2: put("Town/" + left, Vector3(-9.1, 0, z), 90, Vector3(5.2, 4, 4.2))
 		if i != 3: put("Town/" + right, Vector3(9.1, 0, z), -90, Vector3(5.2, 4, 4.2))
+		for s in [-1, 1]: var alley := 2 if s < 0 else 3; if i < 5 and i != alley and i + 1 != alley: block(Vector3(s * 9.1, 2, z - 3.1), Vector3(4.2, 4, 1.4))      # 店與店之間不留縫
 		z -= 6.2
+	for s in [-1, 1]:      # 店面後方整排封起來，探員不會走到街區外面
+		var alley_z := -30.9 if s < 0 else -37.1; var north := alley_z - 3.6; var south := alley_z + 3.6
+		block(Vector3(s * 11.7, 2, (south - 12.5) / 2), Vector3(0.9, 4, -12.5 - south)); block(Vector3(s * 11.7, 2, (north - 55.0) / 2), Vector3(0.9, 4, north + 55.0)); block(Vector3(s * 9.4, 2, -53.3), Vector3(4.6, 4, 2.8))
 	# 兩條小巷（敵人從這裡出現）
-	for a in [[-1, -30.9], [1, -37.1]]: var s: int = a[0]; put("Town/crates", Vector3(s * 10.4, 0, a[1] + 1.6), 30, Vector3(1.4, 0.9, 0.7), 2); block(Vector3(s * 13.0, 2, a[1]), Vector3(0.6, 4, 7)); put("Town/wall", Vector3(s * 12.8, 0, a[1] - 1), 90); put("Town/wall", Vector3(s * 12.8, 0, a[1] + 1), 90); put("Town/speaker", Vector3(s * 7.6, 0, a[1] - 2.2), 0, Vector3(0.3, 3, 0.3))
+	for a in [[-1, -30.9], [1, -37.1]]:
+		var s: int = a[0]; put("Town/crates", Vector3(s * 10.4, 0, a[1] + 1.6), 30, Vector3(1.4, 0.9, 0.7), 2); block(Vector3(s * 13.0, 2, a[1]), Vector3(0.6, 4, 7)); for k in [-1, 1]: block(Vector3(s * 12.2, 2, a[1] + k * 3.7), Vector3(3.0, 4, 1.0))
+		put("Town/wall", Vector3(s * 12.8, 0, a[1] - 1), 90); put("Town/wall", Vector3(s * 12.8, 0, a[1] + 1), 90); put("Town/speaker", Vector3(s * 7.6, 0, a[1] - 2.2), 0, Vector3(0.3, 3, 0.3))
 	for i in 5: for s in [-1, 1]: if (i + (0 if s < 0 else 1)) % 2 == 0: put("Town/" + ["pots", "crates", "bench"][(i + s + 1) % 3], Vector3(s * 6.3, 0, -21.6 - i * 6.2), 90.0 * -s, Vector3(1.3, 0.7, 0.6), 2)
 	for i in 6: var zz := -17.0 - i * 7.0; for k in 7: var t := k / 6.0; put("Town/lantern", Vector3(lerpf(-6.6, 6.6, t), 4.15 - sin(t * PI) * 0.75, zz), 0, Vector3.ZERO, 1, 0.8 if k % 2 else 1.0)
 	for s in [-1, 1]: block(Vector3(s * 10.5, 2, -54.6), Vector3(7.0, 4, 0.8)); put("Town/wall", Vector3(s * 7.9, 0, -54.4), 0); put("Town/wall", Vector3(s * 9.9, 0, -54.4), 0); block(Vector3(s * 7.5, 2, -15.0), Vector3(1.0, 4, 4.4))

@@ -65,6 +65,11 @@ godot --headless --path . dev/tests.tscn
 godot --headless --fixed-fps 60 --path . -- --solo --mission --case=003 --bot=1 --agent=ranger --watch=900
 ```
 
+```bash
+godot --headless --fixed-fps 60 --path . -- --solo --mission --case=003 --do=pockets --watch=300
+```
+
 - 第一個指令會檢查每個案件的欄位、敵人、音樂、字型是否齊全。
 - 第二個指令讓自動玩家單人打完整個案件，最後應該印出 `RESULT win=true`。加上 `--stage=3` 可以直接從第四段開始。
+- 第三個指令會找出「擠得進去、走不出來」的窄縫，要印出 `bad=0`。靠牆的家具請用一整塊碰撞盒補到牆邊。
 - 四位探員都要跑過，也要測多人與中途加入。

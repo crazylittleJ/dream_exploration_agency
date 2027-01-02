@@ -23,6 +23,7 @@ func build() -> void:
 	for x in [-3.4, 1.6]: for y in [1.25, 3.25]: _bar(Vector3(x, y, -5.42), Vector3(3.8, 0.13, 0.18), trim)
 	# 家具
 	room.put("Agency/desk", Vector3(-3.4, 0, -2.9), 0, Vector3(2.4, 1.0, 1.0), 2); room.put("Agency/crt", Vector3(-3.0, 0.78, -2.95), -28); room.put("Agency/floorlamp", Vector3(-5.2, 0, -3.5), 0, Vector3(0.4, 1.4, 0.4), 2)
+	room.block(Vector3(-7.6, 0.5, 0.5), Vector3(1.2, 1.0, 1.2), 2)      # 地球儀與牆之間的窄縫
 	for z in [-3.4, -1.4]: room.put("Agency/shelf", Vector3(-7.72, 0, z), 90, Vector3(1.8, 2.3, 0.6))
 	room.put("Agency/globe", Vector3(-6.9, 0, 0.4), 0, Vector3(0.5, 0.7, 0.5), 2, 1.5); room.put("Agency/plant", Vector3(-7.2, 0, 4.6), 0, Vector3(0.6, 1.2, 0.6), 2, 1.3); room.put("Agency/plant", Vector3(4.2, 0, -4.9), 0, Vector3(0.6, 1.2, 0.6), 2, 1.3); room.put("Agency/sofa", Vector3(-5.6, 0, 3.2), 90, Vector3(2.2, 0.9, 1.0), 2); room.put("Agency/board", Vector3(-0.9, 0.35, -5.40), 0); room.put("Agency/wardrobe", Vector3(7.5, 0, -4.2), -90, Vector3(1.3, 2.1, 0.7)); room.put("Agency/cushion", Vector3(-1.9, 0, -3.0), 15)
 	for i in 4: var px := 6.3; var pz := -2.1 + i * 2.15; room.put("Agency/pod", Vector3(px, 0, pz), -90, Vector3(1.0, 0.9, 1.5), 2); spots.append({"pos": Vector3(px - 1.1, 0, pz), "r": 1.5, "text": "pod", "call": func(): Net.set_ready(not Net.me().get("ready", false)); Sfx.play("ui", -6.0)})

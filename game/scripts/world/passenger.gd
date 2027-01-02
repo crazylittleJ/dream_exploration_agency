@@ -10,7 +10,7 @@ var level := 0.0                  ## 檢票進度
 var turn := 0                     ## 第幾次入座。晚到的舊快照編號對不上就忽略
 var fake := false                 ## 只有房主知道
 var looks := {}
-var verb := "按住　檢票"
+var verb := "按住　檢票（冒充者請直接攻擊）"
 var _hurt := 0.0
 var _calm := 0.0
 var _look: Node3D

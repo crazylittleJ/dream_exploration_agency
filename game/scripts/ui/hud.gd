@@ -170,6 +170,7 @@ func show_pause() -> void:
 	v.add_child(UI.label("移動 WASD　閃避 空白鍵　互動 F\n攻擊 左鍵　技能 右鍵、Q、E、R、C", 15, UI.DIM, null, false)); var L := [UI.button("繼續", close, 20, 300, true)]
 	if Net.mode == Net.Mode.ONLINE and Online.service.room != 0: L.append(UI.button("邀請 %s 好友" % Online.service.label, show_invite, 20, 300))
 	if Net.mode == Net.Mode.ENET and Net.is_host(): v.add_child(UI.label("你的 IP：%s　連接埠 %d" % [local_ip(), Net.PORT], 15, UI.GOLD, null, false))
+	if Game.place == "mission": L.append(UI.button("卡住了，回到安全的位置", func(): close(); world.unstick(), 20, 300))
 	if Game.place == "mission" and Net.is_host(): L.append(UI.button("放棄任務，返回事務所", func(): Net.ask("abandon"), 20, 300))
 	L.append(UI.button("離開，回到標題", Game.to_menu, 20, 300)); for b in L: b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 	L[0].grab_focus.call_deferred()

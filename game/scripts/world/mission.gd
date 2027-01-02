@@ -43,6 +43,11 @@ func build() -> void:
 	started = Time.get_ticks_msec() / 1000.0; hud.title("案件 " + code, Cases.ALL[code].title)
 func _sid() -> String: return stages[stage].id
 func safe_spot() -> Vector3: return stages[maxi(stage, 0)].spawn + Vector3(0, 0.5, 0)
+## 選單的脫困按鈕：移到還站著的隊友身邊，沒有隊友就回到這一段的起點
+func unstick() -> void:
+	if local == null or not local.alive() or frozen: return
+	var p := safe_spot(); for o in agents(): if o != local and o.alive(): p = o.net_pos + Vector3(0, 0.2, 0)
+	local.global_position = p; local.velocity = Vector3.ZERO; rig.snap(p)
 func meter() -> float: return _meter
 func set_meter(v: float) -> void: _meter = v
 func last_stage() -> int: return stages.size() - 1

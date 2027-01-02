@@ -106,7 +106,7 @@ func arena_gate(on: bool) -> void:
 func boss_done() -> void: boss.facing = 0.0      # 轉向鏡頭
 func boss_arrives() -> void: rig.show_place(level.boss_at + Vector3(0, 1.6, 2.0), 3.4); Sfx.play("whistle", 0.0, 0.7); hud.title("拾面者", "替不存在的列車檢票的人")
 func boss_falls(b: Enemy) -> void:
-	rig.show_place(b.global_position + Vector3(0, 1.0, 3.0), 7.0); for k in 4: Fx.burst(self, b.center() + Vector3(randf_range(-1, 1), randf_range(-0.5, 1.2), 0), Color("fff6e0"), 26, 6.0, 0.3, 1.5)
+	rig.show_place(b.global_position + Vector3(0, 1.0, 3.0), 9.0); for k in 4: Fx.burst(self, b.center() + Vector3(randf_range(-1, 1), randf_range(-0.5, 1.2), 0), Color("fff6e0"), 26, 6.0, 0.3, 1.5)
 	Sfx.play("glass", 0.0, 0.8); var tw := b.create_tween(); tw.tween_interval(3.2); tw.tween_method(b.set_fade, 1.0, 0.0, 2.2)
 	var at := b.global_position; await get_tree().create_timer(3.0, false).timeout      # 名冊從斗篷底下掉出來
 	var book := Kit.make("Train/ledger", at + Vector3(0, 2.4, 0.4), 25, 2.6, 0.0, false); add_child(book); var l := OmniLight3D.new(); l.light_color = Color("ffd98f"); l.light_energy = 1.6; l.omni_range = 5.0; l.position.y = 0.5; book.add_child(l)
