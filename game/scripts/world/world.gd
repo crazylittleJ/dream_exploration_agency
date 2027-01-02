@@ -122,7 +122,7 @@ func recv_snapshot(raw: PackedByteArray) -> void:
 func _make_enemy(id: int, kind: String, p: Vector3) -> Enemy:
 	var e: Enemy = load(EnemyDB.ALL[kind].get("script", "res://scripts/actors/enemy.gd")).new(); e.uid = id; e.world = self; e.setup(kind); e.position = p; e.net_pos = p; units[id] = e; add_child(e); return e
 func spawn_enemy(kind: String, p: Vector3) -> Enemy:
-	_eid -= 1; p.y = ground_y(p); var e := _make_enemy(_eid, kind, p); var n := Net.count() - 1; e.max_hp *= 1.0 + n * (EnemyDB.BOSS_HP_PER_PLAYER if e.is_boss() else EnemyDB.HP_PER_PLAYER); e.hp = e.max_hp; return e
+	_eid -= 1; p.y = ground_y(p); var e := _make_enemy(_eid, kind, p); var n := Net.count() - 1; e.max_hp *= 1.0 + n * (e.info.get("hp_per_player", EnemyDB.BOSS_HP_PER_PLAYER) if e.is_boss() else EnemyDB.HP_PER_PLAYER); e.hp = e.max_hp; return e
 
 # ------------------------------------------------------------------ 出招的請求與廣播
 func req_cast(id: int, slot: Variant, dir: Variant, target: Variant, at: Variant) -> void:

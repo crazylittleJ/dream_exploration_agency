@@ -84,9 +84,9 @@ var beam: Node3D
 # ------------------------------------------------------------------ 拾面者
 func boss_home() -> Vector3: return level.middle
 func boss_summon() -> void: _add({"faceless": 2} if boss.phase < 3 else {"faceless": 2, "mask": 1}, "table")
-## 混進探員之中：每位探員一個分身，至少兩個；另外一個是本尊，名牌會寫錯
+## 混進探員之中：兩到三個分身（太多會變成混戰）；另外一個是本尊，名牌會寫錯
 func copies_begin() -> void:
-	_real_hurt = 0.0; var who: Array = Net.roster.values().map(func(c): return [c.agent, c.name]); var extra: Array = AgentDB.ORDER.duplicate(); extra.shuffle(); while who.size() < 2: var a: String = extra.pop_back(); who.append([a, AgentDB.ALL[a].name])
+	_real_hurt = 0.0; var who: Array = Net.roster.values().map(func(c): return [c.agent, c.name]); who.shuffle(); who = who.slice(0, 3); var extra: Array = AgentDB.ORDER.duplicate(); extra.shuffle(); while who.size() < 2: var a: String = extra.pop_back(); who.append([a, AgentDB.ALL[a].name])
 	var m: Array = who[randi() % who.size()]; var all_: Array = who + [[m[0], _misspell(m[1])]]; var spots: Array = level.spawns.table.duplicate(); spots.shuffle(); var order: Array = range(all_.size()); order.shuffle()
 	for k in order.size():
 		var i: int = order[k]; var e := spawn_enemy("copy_" + all_[i][0], spots[k % spots.size()]); if i == all_.size() - 1: _real = e.uid; e.max_hp = 9999.0; e.hp = 9999.0

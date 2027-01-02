@@ -21,7 +21,7 @@ const ALL := {
 	"copy_ranger": {"name": "冒充的扳機", "model": "Ranger", "hp": 85.0, "speed": 3.9, "radius": 0.42, "height": 1.65, "scale": 1.12, "attack": "d_shot", "reach": 8.5, "keep": 5.0, "wind": 0.26, "rest": 0.8, "brain": "copy", "clips": ["Idle", "Run", "Shoot"], "stats": {"armor": {"physical": 1, "mage": 1}}},
 	"copy_cryomancer": {"name": "冒充的白袍", "model": "Cryomancer", "hp": 85.0, "speed": 3.6, "radius": 0.42, "height": 1.65, "scale": 1.12, "attack": "d_ice", "reach": 8.5, "keep": 5.0, "wind": 0.34, "rest": 1.1, "brain": "copy", "clips": ["Idle", "Run", "Cast"], "stats": {"armor": {"physical": 0, "mage": 2}}},
 	"copy_pyromancer": {"name": "冒充的餘燼", "model": "Pyromancer", "hp": 85.0, "speed": 3.6, "radius": 0.42, "height": 1.65, "scale": 1.12, "attack": "d_fire", "reach": 8.0, "keep": 5.0, "wind": 0.38, "rest": 1.3, "brain": "copy", "clips": ["Idle", "Run", "Cast"], "stats": {"armor": {"physical": 0, "mage": 2}}},
-	"collector": {"name": "拾面者", "model": "Collector", "hp": 2100.0, "speed": 2.7, "radius": 0.95, "height": 3.4, "scale": 1.1, "boss": true, "script": "res://scripts/actors/collector.gd",
+	"collector": {"name": "拾面者", "model": "Collector", "hp": 2100.0, "speed": 2.7, "radius": 0.95, "height": 3.4, "scale": 1.1, "boss": true, "hp_per_player": 0.55, "script": "res://scripts/actors/collector.gd",
 		"stats": {"armor": {"physical": 4, "mage": 4}, "resist": {D.MELEE: 0.05, D.RANGE: 0.1, D.FLAME: 0.05, D.FROST: 0.15, D.NATURE: 0.1, D.DARK: 0.45}}},
 	"keeper": {"name": "守燈人", "model": "Keeper", "hp": 2000.0, "speed": 2.2, "radius": 1.0, "height": 3.6, "scale": 1.15, "boss": true,
 		"stats": {"armor": {"physical": 4, "mage": 4}, "resist": {D.MELEE: 0.05, D.RANGE: 0.1, D.FLAME: 0.1, D.FROST: 0.2, D.NATURE: 0.1, D.DARK: 0.5, D.HOLY: 0.0}}},

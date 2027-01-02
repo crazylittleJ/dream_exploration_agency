@@ -27,7 +27,7 @@ func _boss(dt: float) -> Vector3:
 			if not _struck and _t >= 0.7:
 				_struck = true
 				match _plan:
-					"stamp": for u in world.agents(): if u.alive(): for k in (2 if phase > 1 else 1): world.enemy_cast(self, "b_stamp", forward(), u.global_position + (Vector3.ZERO if k == 0 else u.net_vel.limit_length(5.0) * 0.9 + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2))))
+					"stamp": _stamps()
 					"call": world.boss_summon()
 					"hide": world.copies_begin()
 			if _t > 1.7:
@@ -46,6 +46,10 @@ func _roam(dt: float, rage: float) -> Vector3:
 	if d > 5.0: var w := _walk(_target.global_position, dt); face(_target.global_position); return w * rage
 	if state != IDLE: set_state(IDLE)
 	face(_target.global_position); return Vector3.ZERO
+## 每位站著的探員一個印章；第二階段起，再預判其中一位的去路多蓋一個
+func _stamps() -> void:
+	var A: Array = world.agents().filter(func(u): return u.alive()); for u in A: world.enemy_cast(self, "b_stamp", forward(), u.global_position)
+	if phase > 1 and not A.is_empty(): var u: Unit = A.pick_random(); world.enemy_cast(self, "b_stamp", forward(), u.global_position + u.net_vel.limit_length(5.0) * 0.9 + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)))
 func _lunge_() -> void: face(_target.global_position); set_state(CAST2); world.warn_shape(self, "lane", 13.0, 2.4, 0.95)
 func return_from(p: Vector3) -> void: global_position = Vector3(p.x, 0.1, p.z); net_pos = global_position
 ## 被認出來：在分身的位置現形並倒地

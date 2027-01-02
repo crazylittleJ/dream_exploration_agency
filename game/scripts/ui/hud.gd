@@ -70,7 +70,7 @@ func _process(dt: float) -> void:
 			c.queue_redraw()
 		_down.text = ("同步率過低　%d\n等待隊友救援" % ceili(a.bleed * Avatar.BLEED) if Net.count() > 1 else "同步率過低") if a.has(Unit.DOWN) else ("正在重新連結　%d" % ceili(a.bleed * 8.0) if a.has(Unit.AWAY) else ""); if a.has(Unit.DOWN) and a.saving > 0.01: _down.text = "隊友正在重新同步　%d%%" % int(a.saving * 100)
 		_hurt.modulate.a = lerpf(_hurt.modulate.a, clampf(0.45 - a.hp / a.max_hp, 0.0, 0.45) * 1.4 if a.alive() else 0.5, 1.0 - exp(-4.0 * dt))
-	_sync_team(); var p: String = world.prompt() if not blocking() and _offer == null else ""; _prompt.visible = p != ""; if p != "": _prompt_l.text = "%s　%s" % ["B" if world.input.get("pad") else "F", p]
+	_sync_team(); var p: String = world.prompt() if not blocking() and _offer == null else ""; _prompt.visible = p != ""; if p != "": _prompt_l.text = "%s　%s" % ["B" if world.input.get("pad") else "F", p]; var shift := maxf(560.0 - (size.x - _prompt.size.x) / 2.0, 0.0) if talking() else 0.0; _prompt.offset_left = shift; _prompt.offset_right = shift      # 讓開小潔的對話框
 	_meter.put(world.meter()); _tick_comm(dt); _marks.queue_redraw(); var b: Unit = null
 	for e in world.enemies(): if e.is_boss(): b = e
 	_boss.visible = b != null and b.hp > 0.0; if b: _boss_name.text = b.info.name;  _boss_bar.put(b.hp / b.max_hp); _boss_bar.queue_redraw()
