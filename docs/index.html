@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D.E.A. 夢境探索事務所</title>
+<meta name="description" content="一到四人合作的 3D 動作遊戲。進入委託人的夢境，點亮不再亮起的街燈。">
+<meta name="theme-color" content="#12122b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="D.E.A. 夢境探索事務所 · Dream Exploration Agency">
+<meta property="og:description" content="一到四人合作的 3D 動作遊戲 · A co-op action game for one to four players">
+<meta property="og:image" content="https://crazylittlej.github.io/dream_exploration_agency/site/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="site/icon.png">
+<link rel="preload" href="site/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script>
+/* 先決定語言再顯示，避免閃一下另一種文字 */
+(function () {
+  var q = new URLSearchParams(location.search).get('lang'), s = null;
+  try { s = localStorage.getItem('dea-lang'); } catch (e) {}
+  var l = q || s || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+  document.documentElement.dataset.lang = l === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hant';
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="zh">跳到內容</span><span class="en">Skip to content</span></a>
+
+<header class="bar">
+  <a class="mark" href="#top">D.E.A.</a>
+  <nav aria-label="Sections">
+    <a href="#play"><span class="zh">玩法</span><span class="en">Gameplay</span></a>
+    <a href="#agents"><span class="zh">探員</span><span class="en">Agents</span></a>
+    <a href="#together"><span class="zh">連線</span><span class="en">Multiplayer</span></a>
+    <a href="#download"><span class="zh">下載</span><span class="en">Download</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language / 語言">
+    <button type="button" data-set="zh" lang="zh-Hant">中文</button>
+    <button type="button" data-set="en" lang="en">English</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="sky" aria-hidden="true"><i class="moon"></i><i class="cloud c1"></i><i class="cloud c2"></i></div>
+  <div class="intro">
+    <h1><span class="big">D.E.A.</span> <span class="sub zh">夢境探索事務所</span><span class="sub en">Dream Exploration Agency</span></h1>
+    <p class="lead zh">有人在夢裡弄丟了母親的長相。和最多三位夥伴一起進入那座小鎮，把街燈一盞一盞點回來。</p>
+    <p class="lead en">Someone has lost their mother’s face inside a dream. Enter that town with up to three friends and bring its streetlights back, one by one.</p>
+    <div class="get">
+      <a class="btn" data-file="DEA-Windows.zip" href="https://github.com/crazylittleJ/dream_exploration_agency/releases/latest/download/DEA-Windows.zip"><b><span class="zh">下載 Windows 版</span><span class="en">Download for Windows</span></b><small></small></a>
+      <a class="btn" data-file="DEA-macOS.zip" href="https://github.com/crazylittleJ/dream_exploration_agency/releases/latest/download/DEA-macOS.zip"><b><span class="zh">下載 macOS 版</span><span class="en">Download for macOS</span></b><small></small></a>
+    </div>
+    <p class="note zh">3D 合作動作遊戲，1～4 人。遊戲內文字為繁體中文。</p>
+    <p class="note en">A 3D co-op action game for 1–4 players. In&#8209;game text is Traditional Chinese.</p>
+  </div>
+  <img class="cast" src="site/cast.webp" width="1135" height="820" alt="四位探員、小潔與黑貓 / The four agents with Kiyone and her black cat">
+</section>
+
+<section class="film">
+  <figure>
+    <video src="site/play.mp4" poster="site/street.webp" width="1280" height="720" muted loop playsinline controls preload="none"></video>
+    <figcaption><span class="zh">商店街的守燈戰</span><span class="en">Holding the lamps on the shopping street</span></figcaption>
+  </figure>
+</section>
+
+<section class="lit" id="play">
+  <h2><span class="zh">光在哪裡，<wbr>哪裡就安全</span><span class="en">Where there is light, you are safe</span></h2>
+  <div class="beats">
+    <div>
+      <img src="site/plaza.webp" width="1280" height="720" loading="lazy" alt="">
+      <h3><span class="zh">點亮街燈</span><span class="en">Light the lamps</span></h3>
+      <p class="zh">燈光裡的探員會慢慢恢復，影子會變慢、變脆弱。熄燈人不理你，只想把燈熄掉，請先攔住牠們。</p>
+      <p class="en">Agents recover inside the light, while shadows grow slow and brittle. Snuffers ignore you and go straight for the flame, so stop them first.</p>
+    </div>
+    <div>
+      <img src="site/offer.webp" width="1280" height="720" loading="lazy" alt="">
+      <h3><span class="zh">從記憶裡領悟能力</span><span class="en">Learn from memories</span></h3>
+      <p class="zh">每完成一段，就從三項能力裡選一項：雷鏈、隕火、聖域、坍縮……每次組合都不一樣。</p>
+      <p class="en">After each section, choose one of three abilities: chain lightning, meteor, sanctuary, collapse and more. No two runs line up the same.</p>
+    </div>
+    <div>
+      <img src="site/boss.webp" width="1280" height="720" loading="lazy" alt="">
+      <h3><span class="zh">火不分敵我</span><span class="en">Fire takes no sides</span></h3>
+      <p class="zh">你的火牆也會燒到隊友。有人倒下時，靠過去按住互動鍵，幫對方重新同步。</p>
+      <p class="en">Your wall of fire burns friends too. When someone falls, stand close and hold the interact key to bring them back into sync.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lit" id="agents">
+  <h2><span class="zh">四位探員</span><span class="en">Four agents</span></h2>
+  <p class="under zh">白天，他們各有各的工作。夢裡的才能，和現實的體格無關。</p>
+  <p class="under en">By day they hold ordinary jobs. What you can do in a dream has little to do with the body you wake up in.</p>
+  <ul class="agents">
+    <li style="--c:#7fa6ff"><img src="site/vanguard.webp" width="400" height="340" loading="lazy" alt=""><h3><span class="zh">守夜</span><span class="en">Vanguard</span></h3><p class="job"><span class="zh">退役軍人，近戰守護</span><span class="en">Retired soldier, melee guardian</span></p><p class="zh">舉盾替隊友擋下攻擊，再一口氣撞開敵陣。</p><p class="en">Raises a shield for the team, then breaks the line in one charge.</p></li>
+    <li style="--c:#ffc14d"><img src="site/ranger.webp" width="400" height="340" loading="lazy" alt=""><h3><span class="zh">扳機</span><span class="en">Ranger</span></h3><p class="job"><span class="zh">軟體工程師，遠程機動</span><span class="en">Software engineer, mobile shooter</span></p><p class="zh">腳步最快。翻滾之後，貫穿射擊立刻重新裝填。</p><p class="en">The fastest of the four. Every roll reloads the piercing shot.</p></li>
+    <li style="--c:#8fe3ff"><img src="site/cryomancer.webp" width="400" height="340" loading="lazy" alt=""><h3><span class="zh">白袍</span><span class="en">Cryomancer</span></h3><p class="job"><span class="zh">醫師，控場治療</span><span class="en">Doctor, control and healing</span></p><p class="zh">讓敵人慢下來，讓隊友站起來。</p><p class="en">Slows enemies down and gets teammates back up.</p></li>
+    <li style="--c:#ff9a5c"><img src="site/pyromancer.webp" width="400" height="340" loading="lazy" alt=""><h3><span class="zh">餘燼</span><span class="en">Pyromancer</span></h3><p class="job"><span class="zh">畫家，範圍爆發</span><span class="en">Painter, area damage</span></p><p class="zh">用畫筆點燃敵人，再讓火焰一次引爆。</p><p class="en">Sets enemies alight with a brush, then detonates every flame at once.</p></li>
+  </ul>
+</section>
+
+<section class="lit home">
+  <img src="site/agency.webp" width="1280" height="720" loading="lazy" alt="夢境探索事務所 / The agency office">
+  <div>
+    <h2><span class="zh">任務之後，<wbr>有人等你回來</span><span class="en">Someone waits for you to come back</span></h2>
+    <p class="zh">小潔是事務所的行動支援助手。任務中透過通訊替你分析夢境，任務後在那間亮著暖燈的辦公室迎接你。黑貓通常在桌上，想摸就摸。</p>
+    <p class="en">Kiyone is the agency’s operations assistant. She reads the dream with you over the comms, and greets you afterwards in the warmly lit office. The black cat is usually on the desk, and yes, you can pet it.</p>
+    <p class="say zh">「歡迎回來，探員。您辛苦了。」</p>
+    <p class="say en">“Welcome back, agent. You did well.”</p>
+    <p class="zh"><a href="https://github.com/crazylittleJ/dream_exploration_agency/tree/main/docs/setting">閱讀完整背景設定</a></p>
+    <p class="en"><a href="https://github.com/crazylittleJ/dream_exploration_agency/tree/main/docs/setting">Read the full setting notes</a> (in Chinese)</p>
+  </div>
+</section>
+
+<section class="lit" id="controls">
+  <h2><span class="zh">操作</span><span class="en">Controls</span></h2>
+  <div class="scroll"><table>
+    <thead><tr><th><span class="zh">動作</span><span class="en">Action</span></th><th><span class="zh">鍵盤滑鼠</span><span class="en">Keyboard and mouse</span></th><th><span class="zh">手把</span><span class="en">Gamepad</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="zh">移動、瞄準</span><span class="en">Move, aim</span></td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span class="zh">滑鼠</span><span class="en">mouse</span></td><td><span class="zh">左、右搖桿</span><span class="en">Left and right sticks</span></td></tr>
+      <tr><td><span class="zh">普通攻擊</span><span class="en">Basic attack</span></td><td><span class="zh">左鍵，可按住</span><span class="en">Left click, hold to repeat</span></td><td><kbd>RT</kbd></td></tr>
+      <tr><td><span class="zh">起始技能</span><span class="en">Starting skills</span></td><td><span class="zh">右鍵</span><span class="en">Right click</span> <kbd>Q</kbd></td><td><kbd>LT</kbd><kbd>LB</kbd></td></tr>
+      <tr><td><span class="zh">領悟的技能</span><span class="en">Learned skills</span></td><td><kbd>E</kbd><kbd>R</kbd><kbd>C</kbd></td><td><kbd>RB</kbd><kbd>X</kbd><kbd>Y</kbd></td></tr>
+      <tr><td><span class="zh">閃避</span><span class="en">Dash</span></td><td><kbd class="wide"><span class="zh">空白鍵</span><span class="en">Space</span></kbd></td><td><kbd>A</kbd></td></tr>
+      <tr><td><span class="zh">點燈、救人、互動</span><span class="en">Light, revive, interact</span></td><td><kbd>F</kbd> <span class="zh">點燈與救人要按住</span><span class="en">hold for lamps and revives</span></td><td><kbd>B</kbd></td></tr>
+      <tr><td><span class="zh">選單</span><span class="en">Menu</span></td><td><kbd>Esc</kbd></td><td><kbd>Start</kbd></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="lit" id="together">
+  <h2><span class="zh">和朋友一起</span><span class="en">Playing together</span></h2>
+  <div class="two">
+    <div>
+      <h3><span class="zh">用 IP 直連</span><span class="en">Direct IP</span></h3>
+      <ol class="zh"><li>一個人選「建立房間」，再選「用 IP 直連開房」。</li><li>按 <kbd>Esc</kbd> 看自己的 IP，傳給朋友。</li><li>朋友選「加入房間」，輸入這個 IP。</li></ol>
+      <ol class="en"><li>One player picks 建立房間 (Create room), then 用 IP 直連開房 (Host by IP).</li><li>Press <kbd>Esc</kbd> to see your IP and send it to friends.</li><li>Friends pick 加入房間 (Join room) and type it in.</li></ol>
+      <p class="zh">在同一個區域網路可以直接連。跨網路時，房主要在路由器開放 UDP 24680。</p>
+      <p class="en">This works as is on the same local network. Over the internet, the host needs to forward UDP 24680 on the router.</p>
+    </div>
+    <div>
+      <h3><span class="zh">用 Steam 邀請</span><span class="en">Steam invites</span></h3>
+      <p class="zh">Steam 連線正在測試，還沒有放進公開版本。完成後會出現在下載頁的新版本裡。</p>
+      <p class="en">Steam multiplayer is being tested and is not in the public build yet. It will arrive in a later release on the download page.</p>
+      <p class="zh">房主的遊戲就是伺服器，所以房主離開時，整局會結束。</p>
+      <p class="en">The host’s game is the server, so the session ends when the host leaves.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lit" id="download">
+  <h2><span class="zh">下載與第一次開啟</span><span class="en">Download and first launch</span></h2>
+  <p class="under zh">程式沒有購買簽章，所以第一次開啟時，系統會先擋下來。</p>
+  <p class="under en">The builds are not code-signed, so your system will stop them the first time.</p>
+  <div class="two">
+    <div>
+      <h3>Windows 10 / 11</h3>
+      <ol class="zh"><li>解壓縮後執行 <code>DEA.exe</code>。</li><li>出現藍色的 SmartScreen 視窗時，按「其他資訊」。</li><li>按「仍要執行」。</li></ol>
+      <ol class="en"><li>Unzip, then run <code>DEA.exe</code>.</li><li>When the blue SmartScreen window appears, click “More info”.</li><li>Click “Run anyway”.</li></ol>
+      <a class="btn" data-file="DEA-Windows.zip" href="https://github.com/crazylittleJ/dream_exploration_agency/releases/latest/download/DEA-Windows.zip"><b><span class="zh">下載 Windows 版</span><span class="en">Download for Windows</span></b><small></small></a>
+    </div>
+    <div>
+      <h3><span class="zh">macOS 11 以上，Intel 為 10.15 以上</span><span class="en">macOS 11+, or 10.15+ on Intel</span></h3>
+      <ol class="zh"><li>解壓縮後開啟 <code>.app</code>，會看到無法打開的訊息。</li><li>到「系統設定 → 隱私權與安全性」，往下捲。</li><li>按「強制打開」。</li></ol>
+      <ol class="en"><li>Unzip and open the <code>.app</code>. macOS will say it cannot be opened.</li><li>Go to System Settings, Privacy &amp; Security, and scroll down.</li><li>Click “Open Anyway”.</li></ol>
+      <a class="btn" data-file="DEA-macOS.zip" href="https://github.com/crazylittleJ/dream_exploration_agency/releases/latest/download/DEA-macOS.zip"><b><span class="zh">下載 macOS 版</span><span class="en">Download for macOS</span></b><small></small></a>
+    </div>
+  </div>
+  <p class="all"><a href="https://github.com/crazylittleJ/dream_exploration_agency/releases"><span class="zh">所有版本與更新說明</span><span class="en">All releases and notes</span></a></p>
+</section>
+</main>
+
+<footer>
+  <p class="zh">當夢境不再安全，總要有人保持清醒。</p>
+  <p class="en">When dreams are no longer safe, someone has to stay awake.</p>
+  <p><a href="https://github.com/crazylittleJ/dream_exploration_agency">GitHub</a> <a href="https://github.com/crazylittleJ/dream_exploration_agency/issues"><span class="zh">回報問題</span><span class="en">Report a problem</span></a> <a href="https://github.com/crazylittleJ/dream_exploration_agency/blob/main/docs/HOW_TO_PLAY.md"><span class="zh">詳細說明</span><span class="en">Detailed guide (Chinese)</span></a></p>
+</footer>
+<script src="site/site.js" defer></script>
+</body>
+</html>

@@ -16,7 +16,7 @@
 | 移動／瞄準 | WASD／滑鼠 | 左搖桿／右搖桿 |
 | 普通攻擊 | 左鍵（按住連發） | RT |
 | 技能一、二 | 右鍵、Q | LT、LB |
-| 領悟的技能 | E、R | RB、X |
+| 領悟的技能 | E、R、C | RB、X、Y |
 | 閃避 | 空白鍵 | A |
 | 互動、點燈、救人 | F（點燈與救人要按住） | B |
 | 選單 | Esc | Start |
@@ -33,18 +33,32 @@
 
 同一台電腦也能測：開兩個遊戲，第二個加入 `127.0.0.1`。
 
-### Steam（需要先安裝外掛）
+### Steam
 
-遊戲內的 Steam 大廳已經寫好，但需要 GodotSteam 外掛。**這部分只用模擬的 Steam 介面測過流程，還沒有在真正的 Steam 上跑過。**
+開發期使用 Valve 的測試 App ID 480（Spacewar），不必先付上架費。**呼叫方式已對照真正的 GodotSteam 4.24，整套流程也用模擬的 Steam 跑過，但還沒有在兩個真正的 Steam 帳號之間測過。**
 
-1. 用 Godot 開啟專案，在上方的 AssetLib 搜尋「GodotSteam GDExtension」，下載並安裝到 `addons/godotsteam/`，然後重新開啟專案。
-2. 啟動並登入 Steam，再執行遊戲。「建立房間 → 用 Steam 邀請好友」應該可以按。
-3. 進入事務所後按 Esc，選「邀請 Steam 好友」。
-4. 測試需要兩台電腦、兩個 Steam 帳號，雙方都要安裝外掛的版本。
+**玩家**
 
-開發期使用 Valve 的測試 App ID 480，不必先付上架費。取得自己的 App ID 後，改 [`steam_lobby.gd`](../game/scripts/core/steam_lobby.gd) 的 `APP_ID`。
+1. 每個人先啟動並登入自己的 Steam，再開遊戲。先開了遊戲也沒關係，在「建立房間」按「重試」即可。
+2. 房主選「建立房間 → 用 Steam 開房，邀請好友」。進入事務所後按 Esc，選「邀請 Steam 好友」，在清單按「邀請」。
+3. 朋友有三種加入方式，任選一種：
+   - 遊戲畫面上方跳出邀請時，按「加入」。
+   - 在遊戲裡選「加入房間」，點好友的房間。
+   - 在 Steam 好友名單對房主按右鍵，選「加入遊戲」。
 
-外掛包含 Valve 的程式庫，所以 `.gitignore` 排除了它，不會進到這個公開 repo。
+使用 App ID 480 時，朋友的遊戲**必須已經開著**。如果沒開，Steam 會改為啟動 Spacewar，這是共用測試 ID 的限制，換成自己的 App ID 就會消失。Steam 也會把遊戲顯示成 Spacewar。
+
+兩台電腦要使用同一個版本，也要是 Steam 好友。同一個 Steam 帳號不能同時在兩台電腦上互相連線。
+
+**開發者**
+
+```bash
+python tools/get_godotsteam.py
+```
+
+這會從 Godot 官方商店下載外掛到 `game/addons/godotsteam/`。之後重新開啟 Godot 專案，直接按 F5 或匯出即可，匯出檔會自動帶上 Steam 的程式庫。外掛包含 Valve 的程式庫，`.gitignore` 已排除，不會進到這個公開 repo。沒有安裝外掛時，遊戲照常執行，只是 Steam 按鈕不能按。
+
+取得自己的 App ID 後，改 [`steam_service.gd`](../game/scripts/online/steam_service.gd) 的 `APP_ID`。
 
 ## 想調整遊戲時
 
@@ -70,4 +84,12 @@ godot --headless --path game dev/tests.tscn
 godot --headless --fixed-fps 60 --path game -- --solo --mission --bot=1 --watch=1000 --agent=ranger
 ```
 
-第一行是單元測試。第二行讓自動玩家單人打完整個案件，最後會印出 `RESULT win=true`。其他參數見 [`main.gd`](../game/scripts/core/main.gd) 與 [`observer.gd`](../game/dev/observer.gd)。
+第一行是單元測試。第二行讓自動玩家單人打完整個案件，最後會印出 `RESULT win=true`。
+
+安裝 GodotSteam 之後，可以檢查遊戲用到的每個 Steam 呼叫是否仍與外掛相符。更新外掛版本時請先跑這一項：
+
+```bash
+godot --headless --path game -s dev/steam_contract.gd
+```
+
+其他參數見 [`main.gd`](../game/scripts/core/main.gd) 與 [`observer.gd`](../game/dev/observer.gd)。

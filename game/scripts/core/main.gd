@@ -12,6 +12,8 @@ func _ready() -> void:
 	Game.bot = a.get("bot", ""); var port := int(a.get("port", Net.PORT))
 	if a.has("watch"):
 		var o: Node = load("res://dev/observer.gd").new(); o.limit = float(a.watch); o.dir = a.get("shots", ""); o.every = float(a.get("every", "0")); o.until = a.get("until", "win"); o.todo = a.get("do", ""); o.at = Array(a.get("at", "").split(",", false)).map(func(x): return float(x)); get_tree().root.add_child.call_deferred(o); Engine.time_scale = float(a.get("speed", "1")); Engine.max_physics_steps_per_frame = 32; seed(int(a.get("seed", "1")))
+	if a.has("fake-steam"): var fs: SteamService = load("res://dev/fake_steam_service.gd").new(); fs.steam.setup(a["fake-steam"], int(a.get("steam-id", "1001")), Prefs.player_name); Online.use(fs)
+	if a.has("online"): var fl: Node = load("res://dev/online_flow.gd").new(); fl.how = a.online; fl.friend = int(a.get("invite", "0")); add_child.call_deferred(fl); return
 	if a.has("solo"): Net.start_solo()
 	elif a.has("host"):
 		if not Net.host_enet(port): get_tree().quit(3); return

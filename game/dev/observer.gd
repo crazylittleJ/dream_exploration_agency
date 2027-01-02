@@ -40,6 +40,8 @@ func _do(what: String) -> void:
 		"fail": h.show_fail()
 		"join": Game.screen._join()
 		"host": Game.screen._host()
+		"invite": h.show_invite()
+		"card": Online.service.invited.emit("小明", 1)
 		"result": h.show_result({"time": 754.0, "stats": AgentDB.ORDER.map(func(a): return {"name": AgentDB.ALL[a].name, "agent": a, "stats": {"kills": randi() % 60, "damage": randi() % 9000, "heal": randi() % 900, "revives": randi() % 4, "lamps": randi() % 9, "oops": randi() % 300}})})
 ## 用真正的鍵盤滑鼠事件操作，確認玩家輸入路徑正常
 func _key(k: int, down: bool) -> void: var e := InputEventKey.new(); e.physical_keycode = k; e.keycode = k; e.pressed = down; Input.parse_input_event(e)

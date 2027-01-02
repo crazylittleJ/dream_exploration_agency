@@ -79,7 +79,7 @@ func _sync_skills(a: Avatar) -> void:
 	_ids = sig; for c in _skills.get_children(): _skills.remove_child(c); c.queue_free()
 	if world.peaceful: _dash = null; return
 	var keys: Array = Inp.PAD_KEYS if pad else Inp.SKILL_KEYS
-	for i in 5: var n := Icon.new(a.skills[i] if i < a.skills.size() else "", keys[i], 66.0 if i < 3 else 62.0); _skills.add_child(n)
+	for i in 6: var n := Icon.new(a.skills[i] if i < a.skills.size() else "", keys[i], 64.0 if i < 3 else 60.0); _skills.add_child(n)
 	_dash = Icon.new("roll", "A" if pad else "空白", 50.0); _dash.glyph = "躍"; _dash.size_flags_vertical = Control.SIZE_SHRINK_END; _skills.add_child(_dash)
 func _sync_team() -> void:
 	var want: Array = Net.roster.keys().filter(func(i): return i != Net.my_id())
@@ -166,8 +166,8 @@ func hide_fail() -> void: if _over_kind == "fail": close()
 func show_pause() -> void:
 	var v := _window("pause", "暫停" if Net.mode == Net.Mode.SOLO else "選單"); _slider(v, "音樂", "music"); _slider(v, "音效", "sound")
 	for p in [["全螢幕", "fullscreen"]] + ([["友軍誤傷", "friendly_fire"]] if Net.is_host() else []): var c := CheckButton.new(); c.text = p[0]; c.button_pressed = Prefs.get(p[1]); c.add_theme_font_override("font", UI.font()); c.add_theme_font_size_override("font_size", 18); c.toggled.connect(func(x): Prefs.set(p[1], x); Prefs.apply(); Prefs.save(); if p[1] == "friendly_fire": world.friendly_fire = x); v.add_child(c)
-	v.add_child(UI.label("移動 WASD　閃避 空白鍵　互動 F\n攻擊 左鍵　技能 右鍵、Q、E、R", 15, UI.DIM, null, false)); var L := [UI.button("繼續", close, 20, 300, true)]
-	if Net.mode == Net.Mode.STEAM and SteamLobby.lobby != 0: L.append(UI.button("邀請 Steam 好友", SteamLobby.invite, 20, 300))
+	v.add_child(UI.label("移動 WASD　閃避 空白鍵　互動 F\n攻擊 左鍵　技能 右鍵、Q、E、R、C", 15, UI.DIM, null, false)); var L := [UI.button("繼續", close, 20, 300, true)]
+	if Net.mode == Net.Mode.ONLINE and Online.service.room != 0: L.append(UI.button("邀請 %s 好友" % Online.service.label, show_invite, 20, 300))
 	if Net.mode == Net.Mode.ENET and Net.is_host(): v.add_child(UI.label("你的 IP：%s　連接埠 %d" % [local_ip(), Net.PORT], 15, UI.GOLD, null, false))
 	if Game.place == "mission" and Net.is_host(): L.append(UI.button("放棄任務，返回事務所", func(): Net.ask("abandon"), 20, 300))
 	L.append(UI.button("離開，回到標題", Game.to_menu, 20, 300)); for b in L: b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
@@ -181,3 +181,13 @@ func _unhandled_input(e: InputEvent) -> void:
 		if _over and _over_kind != "fail": close()
 		elif _over == null: show_pause()
 		get_viewport().set_input_as_handled()
+
+## 邀請好友：列出在線上的好友，不需要平台的覆蓋介面
+func show_invite() -> void:
+	var S := Online.service; var v := _window("invite", "邀請好友", 520); var F := S.friends(); var sc := ScrollContainer.new(); sc.custom_minimum_size = Vector2(480, 320); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc); var c := UI.column(8); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(c)
+	if F.is_empty(): c.add_child(UI.label("目前沒有在線上的好友。", 18, UI.DIM, null, false))
+	for f in F:
+		var r := UI.row(12); c.add_child(r); var n := UI.label(f.name, 19, UI.PAPER, UI.bold(), false); n.size_flags_horizontal = Control.SIZE_EXPAND_FILL; n.clip_text = true; r.add_child(n); if f.playing: r.add_child(UI.label("遊戲中", 14, UI.GOLD, null, false))
+		var b := UI.button("邀請", func(): pass, 16, 92); b.pressed.connect(func(): b.text = "已送出" if S.invite(f.id) else "失敗"; b.disabled = true); r.add_child(b); if f.room != 0 and f.room == S.room: b.text = "已在房內"; b.disabled = true
+	var x := UI.row(10); x.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(x); if S.has_overlay(): x.add_child(UI.button("開啟 %s 視窗" % S.label, S.open_overlay, 17, 190))
+	x.add_child(UI.button("完成", close, 17, 130, true))

@@ -26,38 +26,22 @@ func _data() -> void:          # 資料表互相對得上
 	for st in Case001.STAGES: says += st.enter + st.done + st.get("lit", []) + st.get("photo", []) + st.get("phase2", []) + st.get("phase3", []); for w in st.get("waves", []): for k in w.who: ok(EnemyDB.ALL.has(k), "波次裡的敵人 %s 不存在" % k)
 	for l in says: ok(ResourceLoader.exists("res://assets/portraits/kiyone_%s.png" % l[0]), "沒有表情 %s" % l[0])
 
-class FakeSteam extends RefCounted:     # 模仿 GodotSteam 的介面，檢查大廳流程
-	signal lobby_created(result: int, id: int)
-	signal lobby_joined(id: int, perm: int, locked: bool, response: int)
-	signal join_requested(id: int, friend: int)
-	var calls: Array = []
-	var data := {}
-	var fail := false
-	func steamInitEx(app: int, _embed: bool) -> Dictionary: calls.append("init %d" % app); return {"status": 2 if fail else 0, "verbal": "test"}
-	func getPersonaName() -> String: return "SteamUser"
-	func run_callbacks() -> void: pass
-	func createLobby(kind: int, n: int) -> void: calls.append("create %d %d" % [kind, n]); lobby_created.emit(1, 777)
-	func joinLobby(id: int) -> void: calls.append("join %d" % id); lobby_joined.emit(id, 0, false, 1)
-	func leaveLobby(id: int) -> void: calls.append("leave %d" % id)
-	func setLobbyData(_id: int, k: String, v: String) -> bool: data[k] = v; return true
-	func getLobbyData(_id: int, k: String) -> String: return data.get(k, "")
-	func setLobbyJoinable(_id: int, _v: bool) -> bool: return true
-	func getLobbyOwner(_id: int) -> int: return 4242
-	func activateGameOverlayInviteDialog(id: int) -> void: calls.append("invite %d" % id)
-	func make_peer() -> Object: return FakePeer.new()
-class FakePeer extends OfflineMultiplayerPeer:
-	static var last := ""
-	func create_host(port: int) -> int: last = "host %d" % port; return OK
-	func create_client(id: int, port: int) -> int: last = "client %d %d" % [id, port]; return OK
-
 func _steam() -> void:
-	ok(not SteamLobby.ready_ok and SteamLobby.reason != "", "沒有外掛時要說明原因"); var bad := FakeSteam.new(); bad.fail = true; SteamLobby.start(bad); ok(not SteamLobby.ready_ok, "Steam 未啟動時不可用")
-	var s := FakeSteam.new(); SteamLobby.start(s); ok(SteamLobby.ready_ok and "init 480" in s.calls, "初始化 App ID 480"); var reasons: Array = []
-	var cb := func(r): reasons.append(r)
-	Net.failed.connect(cb)
-	SteamLobby._hosting = true; s.data = {}; SteamLobby._on_created(2, 0); ok(reasons.size() == 1, "建立失敗要回報")
-	s.data = {"game": "別的遊戲"}; SteamLobby.join(55); ok("leave 55" in s.calls and reasons.size() == 2, "拒絕其他遊戲的房間"); s.data = {"game": SteamLobby.TAG}; SteamLobby.join(66); ok(FakePeer.last == "client 4242 0" and Net.mode == Net.Mode.STEAM and SteamLobby.lobby == 66, "加入好友房間時連到房主"); SteamLobby.invite(); ok("invite 66" in s.calls, "開啟邀請視窗")
-	Net.leave(); ok("leave 66" in s.calls and SteamLobby.lobby == 0, "離開時退出大廳"); Net.failed.disconnect(cb); SteamLobby.ready_ok = false
+	var real := Online.service; ok(real is SteamService, "電腦版使用 Steam"); ok(real.ready_ok or real.reason != "", "不能用時要說明原因"); var dir := OS.get_cache_dir().path_join("dea_fake_steam_%d" % randi()); var S: SteamService = load("res://dev/fake_steam_service.gd").new(); var k: Object = S.steam; k.setup(dir, 1001, "甲")
+	var other: Object = load("res://dev/fake_steam.gd").new(); other.setup(dir, 1002, "乙"); var reasons: Array = []; var got: Array = []; var cb := func(r): reasons.append(r)
+	Net.failed.connect(cb); k.running = false; Online.use(S); ok(not S.ready_ok and S.can_retry(), "Steam 沒開時可以重試"); S.host(); ok(reasons.size() == 1, "沒開 Steam 時開房要回報")
+	k.running = true; S.start(); ok(S.ready_ok and "init 480" in k.calls and "relay" in k.calls, "重試後初始化並連上中繼"); S.invited.connect(func(w, r): got.append([w, r])); ok(S.friends().size() == 1 and S.friends()[0].name == "乙", "列出好友")
+	# 好友開了房
+	other.createLobby(1, 4); other.run_callbacks(); var L: int = 109775240000000000 + 1002; S.refresh_rooms(); S._process(0.0); ok(S.rooms.is_empty(), "不顯示其他遊戲的房間"); for d in [["game", S.TAG], ["version", Net.VERSION], ["host", "1002"], ["name", "乙"]]: other.setLobbyData(L, d[0], d[1])
+	S.refresh_rooms(); S._process(0.0); ok(S.rooms.has(L) and S.rooms[L].members == 1 and S.rooms[L].host == "乙", "看得到好友的房間"); other.inviteUserToLobby(L, 1001); for i in 14: S._process(0.0)
+	ok(got == [["乙", L]], "收到邀請 %s" % [got]); S.join(L); S._process(0.0); ok(S.last == "client 1002" and Net.mode == Net.Mode.ONLINE and S.room == L, "加入後連到房主"); Net.leave(); ok(S.room == 0 and "leave %d" % L in k.calls, "離開時退出房間")
+	# 各種失敗
+	reasons.clear(); other.setLobbyData(L, "version", "0.0.1"); S.join(L); S._process(0.0); ok(reasons.size() == 1 and "版本不同" in reasons[0], "版本不同要擋下 %s" % [reasons]); other.setLobbyData(L, "version", Net.VERSION); other.setLobbyData(L, "host", "9999"); S.join(L); S._process(0.0); ok(reasons.size() == 2 and "離開" in reasons[1], "房主不在要擋下")
+	S.join(123); S._process(0.0); ok(reasons.size() == 3 and "不存在" in reasons[2], "房間不存在要回報"); other.setLobbyData(L, "host", "1002"); for i in 3: k._write(k._lp(L), {"owner": "1002", "max": 4, "members": ["1", "2", "3", "4"], "data": k._read(k._lp(L)).data})
+	S.join(L); S._process(0.0); ok(reasons.size() == 4 and "滿" in reasons[3], "滿房要回報"); S.join(L); S.leave(); S._process(0.0); ok(Net.mode == Net.Mode.NONE and reasons.size() == 4, "取消後不再加入"); S._want = "host"; S._wait = 0.01; S._process(0.1); ok(reasons.size() == 5 and "沒有回應" in reasons[4], "Steam 沒回應要逾時")
+	Net.failed.disconnect(cb); Net.leave(); Online.use(OnlineService.new()); ok(not Online.service.ready_ok, "沒有線上服務的平台"); Online.use(SteamService.new())
+	# 快照序號
+	Net._seen.clear(); ok(Net._fresh(5, 10) and Net._fresh(5, 11) and not Net._fresh(5, 11) and not Net._fresh(5, 9) and Net._fresh(5, 300), "丟掉過期的快照"); Net._seen[5] = 65535; ok(Net._fresh(5, 0) and not Net._fresh(5, 65535), "序號可以繞回"); Net._seen.clear()
 
 func _rooms() -> void:         # 真的開四條連線進來：第四位客人要被拒絕，版本不同也要被拒絕
 	ok(Net.host_enet(24999), "開房"); var got := {"reject": 0}; var T: Array = []
