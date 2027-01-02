@@ -44,7 +44,7 @@ const STAGES: Array = [
 		"cases": 4,
 		"done": [["surprised", "我比對過了。那張臉……是案件 001 委託人的母親。"], ["serious", "有人把偷來的臉，戴在影子上。這班車，就是用來運送那些臉的。"]]},
 	{"id": "freight", "spawn": Vector3(0, 0, -53.6), "enter_z": -52.4, "music": "train", "name": "貨車", "goal": "撐到列車通過號誌區", "hold": 62.0, "beam": [7.5, 4.6],
-		"enter": [["serious", "貨車沒有車頂。前面有號誌橫樑，請站到沒有紅光的地方！"], ["normal", "橫樑也會打到影子。如果時機剛好，也許可以利用。"]],
+		"enter": [["serious", "貨車沒有車頂。前面有號誌橫樑，請站到沒有紅光的地方！"], ["normal", "來不及的話，看準時機跳過去也可以。橫樑也會打到影子。"]],
 		"waves": [{"at": 4.0, "who": {"faceless": 3}}, {"at": 15.0, "who": {"puncher": 2, "faceless": 1}}, {"at": 28.0, "who": {"faceless": 3, "mask": 1}}, {"at": 42.0, "who": {"puncher": 2, "faceless": 3}}, {"at": 54.0, "who": {"faceless": 3, "mask": 1}}],
 		"done": [["worry", "列車慢下來了。可是……路線圖上，這裡沒有車站。"]]},
 	{"id": "table", "spawn": Vector3(0, 0, -103.0), "enter_z": -102.2, "music": "collector", "name": "轉車台", "goal": "面對車掌", "fight": "擊敗拾面者",

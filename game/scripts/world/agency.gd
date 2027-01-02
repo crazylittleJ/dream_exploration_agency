@@ -2,7 +2,8 @@ extends "res://scripts/world/world.gd"
 ## 夢境探索事務所：選探員、聽簡報、躺上同步艙出發。
 var room: StageKit
 var kiyone: Node3D
-var cat: Node3D
+var cat: HubCat
+var _cat_spot := {}                ## 摸貓的位置跟著貓走
 var spots: Array = []              ## { pos, r, text, call }
 var _k_anim: AnimationPlayer
 var _k_mesh: MeshInstance3D
@@ -33,10 +34,11 @@ func build() -> void:
 	# 小潔與黑貓
 	var r := Toon.spawn("Kiyone"); kiyone = r.root; add_child(kiyone); kiyone.position = Vector3(-2.35, 0, -1.95); kiyone.rotation_degrees.y = 25; _k_anim = kiyone.find_child("AnimationPlayer", true, false); for n in ["Idle", "Clue"]: _k_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_k_anim.play("Idle"); _k_mesh = kiyone.find_children("*", "MeshInstance3D", true, false)[0]; room.block(kiyone.position + Vector3(0, 0.8, 0), Vector3(0.6, 1.6, 0.6), 2)
-	var c := Toon.spawn("Cat"); cat = Node3D.new(); c.root.position = Vector3(0.262, 0, -0.055); cat.add_child(c.root); add_child(cat); cat.position = Vector3(-4.25, 0.78, -2.85); cat.rotation_degrees.y = 30; var ca: AnimationPlayer = c.root.find_child("AnimationPlayer", true, false); ca.get_animation("Idle").loop_mode = Animation.LOOP_LINEAR; ca.play("Idle")
+	_bar(Vector3(1.6, 1.27, -5.33), Vector3(3.8, 0.10, 0.34), trim); cat = HubCat.new(); cat.world = self; add_child(cat)      # 加寬的窗台，讓黑貓坐
+	if "002" in Prefs.cleared: room.put("Train/ledger", Vector3(-3.78, 0.79, -2.55), 20); cat.facing = 1.08; cat.stare = Game.last_result.get("case", "") == "002"      # 案件 002 的乘客名冊，剛結案時黑貓會一直盯著它
 	spots.append({"pos": kiyone.position, "r": 1.9, "text": "和小潔說話", "call": talk}); spots.append({"pos": Vector3(7.0, 0, -4.2), "r": 1.9, "text": "更換探員", "call": func(): hud.show_agents()}); spots.append({"pos": Vector3(-0.9, 0, -4.9), "r": 1.5, "text": "查看任務板", "call": func(): hud.show_cases()})
 	if "002" in Prefs.cleared: room.put("Train/ledger", Vector3(-3.78, 0.79, -2.55), 20); cat.rotation_degrees.y = 62      # 案件 002 的乘客名冊，黑貓一直盯著它
-	spots.append({"pos": Vector3(-4.3, 0, -1.9), "r": 1.1, "text": "摸摸黑貓", "call": func(): Sfx.play("meow", -4.0); Fx.burst(self, cat.position + Vector3(0, 0.6, 0), Color("ff8fa8"), 6, 1.2, 0.16, 0.8)})
+	_cat_spot = {"pos": cat.position, "r": 1.35, "text": "摸摸黑貓", "call": func(): Net.ask("pet", [])}; spots.append(_cat_spot)
 	rig.zoom = 0.94; rig.base_pitch = 42.0; rig.bounds = Rect2(-2.6, -2.2, 5.0, 2.4); Sfx.music("agency"); _greet.call_deferred()
 func _bar(p: Vector3, s: Vector3, m: Material) -> void: var b := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = s; b.mesh = x; b.material_override = m; b.position = p; room.add_child(b)
 
@@ -61,9 +63,14 @@ func _near() -> Dictionary:
 	return best
 func use_pressed() -> void: var s := _near(); if not s.is_empty(): s.call.call()
 func markers() -> Array: return [[kiyone.position + Vector3(0, 2.0, 0), "！", Color("ffd48a")]] if hud.said_count < 2 and Game.last_result.is_empty() else []
-func peer_ready(id: int) -> void: if id != 1: Net.tell("toast", ["%s 進入了事務所" % Net.roster[id].name])
+func peer_ready(id: int) -> void:
+	if id == 1: cat.think(); return
+	Net.tell("toast", ["%s 進入了事務所" % Net.roster[id].name]); Net.tell_peer(id, "cat", [cat.now()])
+func net_cat(step: Array) -> void: cat.play(step)
+func req_pet(id: int) -> void: cat.pet(id)
 func _process(dt: float) -> void:
 	super(dt); hud.set_goal(goal_text(), false); if local: var d := local.global_position - kiyone.position; if d.length() < 5.0: kiyone.rotation.y = lerp_angle(kiyone.rotation.y, clampf(atan2(d.x, d.z), -1.4, 1.6), 1.0 - exp(-4.0 * dt))
+	_cat_spot.pos = cat.position; _cat_spot.text = "輕輕摸摸黑貓" if cat.act == "sleep" else "摸摸黑貓"
 	_blink -= dt; if _blink < -0.12: _blink = randf_range(1.8, 4.5)
 	UI.face(_k_mesh, hud.mood if hud.talking() else "smile", clampf(1.0 - absf(_blink) * 12.0, 0.0, 1.0))
 	if Net.is_host():

@@ -91,4 +91,8 @@ for i in range(24):
     for k, n in enumerate(M[i % 12].split()):
         if n != '.': s.add(bell(hz(n) * 1.004 ** ((-1) ** i), 1.) * .5, o + k, .30, -.1); i >= 12 and s.add(filt(np.sign(np.sin(2 * np.pi * hz(n) / 2 * t_(.30))) * .4, hi=1900) * env(int(SR * .30), .01, p=1.2), o + k, .26, .2)
 s.echo(1., .25, 3); s.save('collector', .66)
+# ------------------------------------------------ 0.4：跳躍與黑貓
+save('jump', mix(E_(filt(noise(.20), 500, 3200), .05, 1.6), .55 * E_(sweep(260, 560, .17, .8, 'tri'), .01, 1.6)), .5); save('land', mix(E_(sweep(150, 60, .10, .6), .001), .8 * E_(filt(noise(.09), 200, 1500), .002, 2.4)), .6)
+d = 2.2; t = t_(d); q = filt(noise(d), 60, 420) * (.35 + .65 * np.clip(np.sin(2 * np.pi * 25 * t), 0, 1) ** 1.4) + .35 * np.sign(np.sin(2 * np.pi * 25 * t)) * np.exp(-((t * 25) % 1) * 7); save('purr', q * (.55 + .45 * np.sin(2 * np.pi * t / 1.1 - np.pi / 2)) * np.minimum(t / .25, 1) * np.minimum((d - t) / .35, 1), .5)
+m = t_(.34); v = 540 + 330 * (m / .34) ** 1.3 + 14 * np.sin(2 * np.pi * 27 * m); save('trill', E_(np.sin(2 * np.pi * np.cumsum(v) / SR) * (.7 + .3 * np.sin(2 * np.pi * 27 * m)) + .35 * np.sin(4 * np.pi * np.cumsum(v) / SR), .03, 1.2), .42)
 print('ok', len(os.listdir(out)))

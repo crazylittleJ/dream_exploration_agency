@@ -135,7 +135,7 @@ func todo(a: Avatar) -> Dictionary:
 	if phase == "check":
 		var L := _nearest(a); if not L.is_empty(): return {"hit": L[0]} if matches(L[0].looks, clues) else {"hold": L[0]}
 	if phase == "hold":
-		var t := {"go": Vector3(0, 0, -74)}; if is_instance_valid(beam): t.lane = [beam.gap, beam.wide]
+		var t := {"go": Vector3(0, 0, -74)}; if is_instance_valid(beam): t.lane = [beam.gap, beam.wide, beam.position.z if beam.visible else -999.0]
 		return t
 	if phase == "boss" and boss_hiding(): for uid in copies: if "？" in copies[uid] and units.has(uid): return {"hit": units[uid]}
 	return {}

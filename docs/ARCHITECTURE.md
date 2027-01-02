@@ -65,11 +65,18 @@ cd tools/art && python kiyone.py ../../game/assets/models && python agents.py ..
 cd tools/audio && python make_audio.py ../../game/assets/audio
 ```
 
+```bash
+cd tools/art && python catwalk.py ../../game/assets/models && python icons.py ../../game/assets/icons
+```
+
+`catwalk.py` 是黑貓的行走版本，坐著時仍使用 `kiyone.py` 產生的原本模型。`icons.py` 把招式圖像畫成 SVG，不需要 Blender。
+
 角色頭像由遊戲內的模型算出：執行 `game/dev/portraits.tscn`。
 
 ## 素材來源
 
 - 小潔與黑貓的建模程式來自專案擁有者的 moon-tide。探員、敵人、場景以同一套工具新製。
 - 音樂與音效全部由程式合成。
+- 招式圖像由 `tools/art/icons.py` 畫成，沒有使用外部圖庫。
 - 字型為 Noto Sans TC 與 Noto Serif TC（SIL OFL 1.1，授權文字在 `game/assets/fonts/OFL.txt`），精簡成常用繁中字。
 - 開場影片來自 PR #28 的 `DEA-Prologue.mp4`，轉成 Godot 可播放的 Ogg Theora。

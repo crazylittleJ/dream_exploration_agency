@@ -88,6 +88,9 @@ static func in_line(from: Vector3, dir: Vector3, o: Unit, length: float, width: 
 
 func strike(u: Unit, o: Unit, s: Dictionary, base: float, knock := Vector3.ZERO) -> float:
 	if base <= 0.0: return 0.0
+	if s.get("low", false) and o is Avatar and o.airborne():      # 貼地的攻擊，跳起來就躲過
+		if base > 5.0: Net.tell("hopped", [o.uid])
+		return 0.0
 	var ally := u.team == o.team
 	if ally: if not world.friendly_fire: return 0.0
 	if ally: base *= ALLY_SCALE; knock *= 0.5
